@@ -21,6 +21,10 @@ updates:
     open-pull-requests-limit: 5
     commit-message:
       prefix: chore(deps)
+    # @types/node tracks the Node 22 runtime in engines.
+    ignore:
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
     groups:
       functions-minor-patch:
         update-types: [minor, patch]
@@ -32,6 +36,9 @@ updates:
     open-pull-requests-limit: 5
     commit-message:
       prefix: chore(deps)
+    ignore:
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
     groups:
       firebase-tests-minor-patch:
         update-types: [minor, patch]

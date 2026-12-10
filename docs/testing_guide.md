@@ -306,7 +306,7 @@ The security rules and Cloud Functions are tested in Node with `vitest`, against
 
 - Node 22
 - Java 21+ (the emulators run on the JVM)
-- Firebase CLI (`npm i -g firebase-tools`; CI pins `firebase-tools@15.13.0`)
+- Firebase CLI (`npm i -g firebase-tools`; CI pins `firebase-tools@15.39.0`)
 
 The first run downloads the emulator jars to `~/.cache/firebase/emulators`.
 
