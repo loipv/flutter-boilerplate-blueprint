@@ -17,15 +17,15 @@ dependencies:
   riverpod_annotation: ^4.0.8
 
   # --- Navigation ---
-  go_router: ^17.2.0
+  go_router: ^18.2.0
 
   # --- Firebase ---
-  firebase_core: ^4.6.0
-  firebase_auth: ^6.3.0
-  cloud_firestore: ^6.2.0
-  firebase_app_check: ^0.4.2
+  firebase_core: ^5.2.0
+  firebase_auth: ^7.1.0
+  cloud_firestore: ^7.2.0
+  firebase_app_check: ^0.5.2
   # BEGIN_REMOTE_CONFIG
-  firebase_remote_config: ^6.7.1
+  firebase_remote_config: ^7.1.0
   # END_REMOTE_CONFIG
 
   # --- Auth providers ---
@@ -51,10 +51,10 @@ dependencies:
 
   # --- Analytics & Monitoring ---
   # BEGIN_POSTHOG
-  posthog_flutter: ^5.23.1
+  posthog_flutter: ^6.4.1
   # END_POSTHOG
   # BEGIN_SENTRY
-  sentry_flutter: ^9.16.1
+  sentry_flutter: ^10.7.0
   # END_SENTRY
   package_info_plus: ^10.0.0
 
@@ -94,12 +94,12 @@ dev_dependencies:
   json_serializable: ^6.15.2
   mocktail: ^1.0.5
   # BEGIN_SENTRY
-  sentry_dart_plugin: ^3.2.1
+  sentry_dart_plugin: ^3.7.0
   # END_SENTRY
   flutter_lints: ^6.0.0
   flutter_launcher_icons: ^0.14.4
-  fake_cloud_firestore: ^4.4.0
-  firebase_auth_mocks: ^0.15.2
+  fake_cloud_firestore: ^4.5.0
+  firebase_auth_mocks: ^0.16.0
   mock_exceptions: ^0.8.2
 
 flutter_launcher_icons:
