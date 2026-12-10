@@ -1,0 +1,30 @@
+# Upgrade notes — source for the PR description
+
+## Held-back majors
+
+None. Every direct pub, `functions/` and `firebase_tests/` dependency is on its latest version, except `@types/node`, which stays on `^22` by design (it tracks the Node 22 runtime).
+
+## New minimums for generated apps
+
+- Flutter 3.50.2 (Dart 3.14). Existing apps: `fvm use 3.50.2`.
+- `package:flutter/material.dart` is deprecated since Flutter 3.47: imports now use `package:material_ui/material_ui.dart` (and `cupertino_ui`). Run `dart fix --apply` in existing apps.
+- Android: AGP 9.3.1, Kotlin Gradle plugin 2.4.20, Gradle 9.5.0, compileSdk 37 (flutter_local_notifications 23, permission_handler 13). `minSdk` 26 when Sentry is enabled (sentry_flutter 10).
+- iOS: Sentry 10 and PostHog 6 ship through Swift Package Manager only; Flutter 3.50 enables SPM by default.
+
+## Behavior notes
+
+- PostHog 6 sends events to `/i/v1/analytics/events` instead of `/batch/`. A reverse proxy behind `POSTHOG_HOST` must forward the new path.
+- Sentry 10 defaults to streaming traces. The app uses no transaction APIs, so nothing changes in code; set `options.traceLifecycle = SentryTraceLifecycle.static` to get the old transaction view.
+- firebase-admin 14 drops the namespaced API; `functions/src/index.ts` uses `firebase-admin/app` and `firebase-admin/firestore`.
+
+## Native config changes
+
+- `android/settings.gradle.kts`: AGP 8.11.1 → 9.3.1, Kotlin plugin 2.2.20 → 2.4.20 (Flutter 3.50 template values).
+- `android/gradle/wrapper/gradle-wrapper.properties`: Gradle 8.14 → 9.5.0.
+- `android/gradle.properties`: `android.newDsl=false`, `android.builtInKotlin=false` (Flutter 3.50 template flags).
+- `android/app/build.gradle.kts`: drop `kotlin-android` plugin and `kotlinOptions` for `kotlin { compilerOptions { jvmTarget = JVM_17 } }`; `buildFeatures { resValues = true }` (AGP 9 turns it off; flavors set `app_name` with it); `compileSdk = maxOf(flutter.compileSdkVersion, 37)`; `minSdk = maxOf(flutter.minSdkVersion, 26)` inside `BEGIN_SENTRY`.
+- Verified: `fvm flutter build apk --flavor staging --debug` builds.
+
+## Integration flow
+
+(filled in by Task 5)
