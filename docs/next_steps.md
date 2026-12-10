@@ -137,4 +137,4 @@ The rule: one `StatefulShellBranch` per `NavigationDestination`, in the same ord
 
 ## FVM
 
-`.fvmrc` pins Flutter `3.41.4`. The Makefile runs `fvm flutter` when FVM is installed, and plain `flutter` otherwise. To change the pin, run `fvm use <version>`.
+`.fvmrc` pins Flutter `3.50.2`. The Makefile runs `fvm flutter` when FVM is installed, and plain `flutter` otherwise. To change the pin, run `fvm use <version>`.

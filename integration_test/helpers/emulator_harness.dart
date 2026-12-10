@@ -4,7 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 // BEGIN_NOTIFICATIONS
-import 'package:flutter/material.dart' show TimeOfDay;
+import 'package:material_ui/material_ui.dart' show TimeOfDay;
 // END_NOTIFICATIONS
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -22,6 +22,7 @@ import 'package:blueprint_app/features/auth/data/firebase_auth_repository.dart';
 import 'package:blueprint_app/features/user_profile/data/firebase_user_repository.dart';
 // BEGIN_NOTIFICATIONS
 import 'package:blueprint_app/l10n/generated/app_localizations.dart';
+
 // END_NOTIFICATIONS
 
 /// Host of the Firebase Emulator as seen from the device: `localhost` for an

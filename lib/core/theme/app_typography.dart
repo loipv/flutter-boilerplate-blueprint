@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Type scale backed by bundled Inter (body/label) + Inter_24pt (display/heading).
 ///

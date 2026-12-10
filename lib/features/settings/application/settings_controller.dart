@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:blueprint_app/core/utils/app_logger.dart';
 import 'package:blueprint_app/features/auth/domain/user_preferences.dart';

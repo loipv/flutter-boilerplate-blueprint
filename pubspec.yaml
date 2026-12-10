@@ -13,8 +13,8 @@ dependencies:
     sdk: flutter
 
   # --- State management ---
-  flutter_riverpod: ^3.3.1
-  riverpod_annotation: ^4.0.2
+  flutter_riverpod: ^3.5.0
+  riverpod_annotation: ^4.0.8
 
   # --- Navigation ---
   go_router: ^17.2.0
@@ -35,7 +35,7 @@ dependencies:
 
   # --- Data / Models ---
   freezed_annotation: ^3.1.0
-  json_annotation: ^4.11.0
+  json_annotation: ^4.12.0
 
   # --- UI ---
   flutter_svg: ^2.2.4
@@ -79,6 +79,8 @@ dependencies:
   # BEGIN_ADS
   # --- Ads ---
   google_mobile_ads: ^9.2.0
+  material_ui: ^1.13.0
+  cupertino_ui: ^1.1.8
   # END_ADS
 
 dev_dependencies:
@@ -86,10 +88,10 @@ dev_dependencies:
     sdk: flutter
   integration_test:
     sdk: flutter
-  riverpod_generator: ^4.0.3
-  build_runner: ^2.6.1
-  freezed: ^3.2.5
-  json_serializable: ^6.13.0
+  riverpod_generator: ^4.0.10
+  build_runner: ^2.17.1
+  freezed: ^4.0.3
+  json_serializable: ^6.15.2
   mocktail: ^1.0.5
   # BEGIN_SENTRY
   sentry_dart_plugin: ^3.2.1

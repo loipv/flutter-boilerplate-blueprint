@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:logging/logging.dart';
 // BEGIN_SENTRY
 import 'package:sentry_flutter/sentry_flutter.dart';
+
 // END_SENTRY
 
 /// Initialise the root logging listener. Call once in `main()` before
