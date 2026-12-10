@@ -244,9 +244,6 @@ void main() {
       },
     );
 
-    List<NavigatorObserver> rootObservers(WidgetTester tester) =>
-        tester.widget<Navigator>(find.byType(Navigator).first).observers;
-
     // BEGIN_SENTRY
     testWidgets(
       'Given the router, When it is built, Then the root navigator reports to Sentry',
@@ -254,7 +251,10 @@ void main() {
         await pumpRouter(tester, emitAuth: false);
 
         expect(
-          rootObservers(tester).whereType<SentryNavigatorObserver>(),
+          tester
+              .widget<Navigator>(find.byType(Navigator).first)
+              .observers
+              .whereType<SentryNavigatorObserver>(),
           hasLength(1),
         );
       },
@@ -268,7 +268,10 @@ void main() {
         await pumpRouter(tester, emitAuth: false);
 
         expect(
-          rootObservers(tester).whereType<PosthogObserver>(),
+          tester
+              .widget<Navigator>(find.byType(Navigator).first)
+              .observers
+              .whereType<PosthogObserver>(),
           hasLength(1),
         );
       },
