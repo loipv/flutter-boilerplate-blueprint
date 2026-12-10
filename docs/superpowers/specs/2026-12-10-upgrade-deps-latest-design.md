@@ -48,12 +48,13 @@ flutter_slidable 5, cupertino_icons 2).
 
 - Branch `chore/upgrade-deps-latest`, approach 1 (user).
 - Upgrade to latest including the Flutter SDK (user).
+- Release as v1.6.0 via `feat(deps):`, not a major (user).
 
 ## Calls I made (correct any)
 
 - **Node / @types/node:** keep Node 22 and `@types/node` at the latest `^22`, since types should match the runtime. Add a Dependabot `ignore` for `@types/node` semver-major in `/functions` (and `/firebase_tests` if present).
 - **TypeScript 7:** try it. If `tsc`, the functions build or vitest breaks and a fix isn't small, stay on latest 5.x and record why in the PR.
-- **Release:** PR title `feat(deps)!: upgrade to Flutter 3.50.2 and latest dependencies` → release-please cuts **v2.0.0**, because generated apps now need a newer Flutter. Switch to `feat(deps):` (v1.6.0) if you'd rather not take a major.
+- **Release:** PR title `feat(deps): upgrade to Flutter 3.50.2 and latest dependencies` → release-please cuts **v1.6.0** (user chose minor over v2.0.0). Note the new minimum Flutter version in the PR description so it lands in the release notes.
 - **Majors that can't be adopted** (for example a package that doesn't support the new SDK yet, or a migration that would mean a redesign): stay on the newest version that works, and list it in the PR with the reason.
 
 ## Left to the builder
