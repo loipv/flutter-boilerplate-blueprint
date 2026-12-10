@@ -14,8 +14,8 @@ class TimezoneSyncService {
 
   static const taskName = _kTaskName;
 
-  static Future<void> registerPeriodicTask() async {
-    await Workmanager().registerPeriodicTask(
+  static Future<void> registerPeriodicTask({Workmanager? workmanager}) async {
+    await (workmanager ?? Workmanager()).registerPeriodicTask(
       _kTaskName,
       _kTaskName,
       frequency: const Duration(hours: 12),

@@ -30,24 +30,24 @@ dependencies:
 
   # --- Auth providers ---
   google_sign_in: ^7.2.0
-  sign_in_with_apple: ^7.0.1
-  crypto: ^3.0.7
+  sign_in_with_apple: ^8.2.0
+  crypto: ^3.0.8
 
   # --- Data / Models ---
   freezed_annotation: ^3.1.0
   json_annotation: ^4.12.0
 
   # --- UI ---
-  flutter_svg: ^2.2.4
-  gap: ^3.0.1
+  flutter_svg: ^2.5.1
+  gap: ^3.1.0
   flutter_animate: ^4.5.2
-  lucide_icons_flutter: ^3.1.10
+  lucide_icons_flutter: ^4.0.5
   auto_size_text: ^3.0.0
-  wolt_modal_sheet: ^0.11.0
-  flutter_slidable: ^4.0.3
+  wolt_modal_sheet: ^0.12.0
+  flutter_slidable: ^5.2.0
 
   # --- Storage ---
-  shared_preferences: ^2.5.5
+  shared_preferences: ^2.5.6
 
   # --- Analytics & Monitoring ---
   # BEGIN_POSTHOG
@@ -56,29 +56,29 @@ dependencies:
   # BEGIN_SENTRY
   sentry_flutter: ^10.7.0
   # END_SENTRY
-  package_info_plus: ^10.0.0
+  package_info_plus: ^10.2.2
 
   # --- Utilities ---
   logging: ^1.3.0
-  intl: ^0.20.2
-  url_launcher: ^6.3.2
-  flutter_native_splash: ^2.4.5
-  permission_handler: ^12.0.1
+  intl: ^0.20.3
+  url_launcher: ^6.3.3
+  flutter_native_splash: ^2.4.8
+  permission_handler: ^13.1.1
 
   # --- Notifications ---
   # BEGIN_NOTIFICATIONS
-  flutter_local_notifications: ^21.0.0
-  timezone: ^0.11.0
-  flutter_timezone: ^5.0.2
-  workmanager: ^0.9.0+3
+  flutter_local_notifications: ^23.0.4
+  timezone: ^0.11.2
+  flutter_timezone: ^5.1.1
+  workmanager: ^0.10.10
   # END_NOTIFICATIONS
 
   # --- Icons ---
-  cupertino_icons: ^1.0.8
+  cupertino_icons: ^2.0.0
 
   # BEGIN_ADS
   # --- Ads ---
-  google_mobile_ads: ^9.2.0
+  google_mobile_ads: ^9.3.0
   material_ui: ^1.13.0
   cupertino_ui: ^1.1.8
   # END_ADS

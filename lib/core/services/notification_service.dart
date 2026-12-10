@@ -30,8 +30,10 @@ class NotificationService {
   static const kNotificationHour = 'notification_hour';
   static const kNotificationMinute = 'notification_minute';
 
-  final FlutterLocalNotificationsPlugin _notificationsPlugin =
-      FlutterLocalNotificationsPlugin();
+  NotificationService({FlutterLocalNotificationsPlugin? plugin})
+    : _notificationsPlugin = plugin ?? FlutterLocalNotificationsPlugin();
+
+  final FlutterLocalNotificationsPlugin _notificationsPlugin;
 
   bool _isInitialized = false;
 
