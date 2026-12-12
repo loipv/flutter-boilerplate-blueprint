@@ -49,10 +49,6 @@ android {
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
-        // BEGIN_SENTRY
-        // sentry_flutter 10 needs API 26.
-        minSdk = maxOf(flutter.minSdkVersion, 26)
-        // END_SENTRY
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName

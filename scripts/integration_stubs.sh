@@ -2,7 +2,7 @@
 # Writes placeholder staging Firebase config files so the staging flavor
 # builds for `make test-integration`, which talks only to the local emulator
 # (project demo-test). An existing file is only rewritten when it is itself a
-# stub (it names demo-test), so a real flutterfire config always wins. Both
+# stub (project id demo-test), so a real flutterfire config always wins. Both
 # paths are gitignored.
 #
 # Usage (from anywhere): scripts/integration_stubs.sh
@@ -33,8 +33,11 @@ bundle_id=$(printf '%s\n' "$bundle_ids" | grep '\.staging$' | head -n 1 || true)
 # characters starting with "A". The emulators never check it.
 api_key=AIzaSy-demo-emulator-only-placeholder00
 
-# True when the file is missing or is a stub this script wrote earlier.
-needs_stub() { [ ! -e "$1" ] || grep -q 'demo-test' "$1"; }
+# True when the file is missing or is a stub this script wrote earlier: its
+# project id is exactly demo-test (a real project may contain that string).
+needs_stub() {
+  [ ! -e "$1" ] || grep -Eq '"project_id": *"demo-test"|<string>demo-test</string>' "$1"
+}
 
 if needs_stub "$android_json"; then
   mkdir -p "$(dirname "$android_json")"

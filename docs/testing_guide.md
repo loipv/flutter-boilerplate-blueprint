@@ -343,7 +343,7 @@ Seed data with `withSecurityRulesDisabled`, then act as `authenticatedContext(ui
 
 ### Adding a Function Test
 
-Add the cases to `functions/test/index.test.ts` (or a `functions/test/<name>.test.ts` next to a new `functions/src/<name>.ts`). Import the function from `../src/index` and call its `.run(...)` with the request or event the handler expects. The Admin SDK in `src/index.ts` already points at the Firestore emulator, so seed and check data with `admin.firestore()`:
+Add the cases to `functions/test/index.test.ts` (or a `functions/test/<name>.test.ts` next to a new `functions/src/<name>.ts`). Import the function from `../src/index` and call its `.run(...)` with the request or event the handler expects. The Admin SDK in `src/index.ts` already points at the Firestore emulator, so seed and check data with `getFirestore()` from `firebase-admin/firestore`:
 
 ```ts
 it('Given a user without createdAt, When triggered, Then it stamps createdAt', async () => {
@@ -352,7 +352,7 @@ it('Given a user without createdAt, When triggered, Then it stamps createdAt', a
 
   await onUserCreate.run({ params: { userId: 'u1' }, data: await ref.get() } as any);
 
-  expect((await ref.get()).data()?.createdAt).toBeInstanceOf(admin.firestore.Timestamp);
+  expect((await ref.get()).data()?.createdAt).toBeInstanceOf(Timestamp);
 });
 ```
 
@@ -373,7 +373,7 @@ Every v2 function (`onCall`, `onDocumentCreated`, ...) exposes its handler as `.
 ### Requirements
 
 - Everything `make test-firebase` needs: Node 22, Java 21+ and the Firebase CLI.
-- Xcode for iOS, or the Android SDK for Android.
+- Xcode and CocoaPods for iOS, or the Android SDK for Android.
 - A booted iOS simulator or Android emulator. A physical device cannot reach the emulators at `localhost` / `10.0.2.2`.
 
 No simulator yet? Create and boot one:
@@ -414,7 +414,7 @@ The first iOS build fetches the plugins' Swift packages (the Firebase iOS SDK is
 
 ### Stub Config Files
 
-The staging flavor does not build without its native Firebase config: the Android Google Services plugin needs `android/app/src/staging/google-services.json`, and the iOS build phase copies `ios/config/Staging/GoogleService-Info.plist`. `scripts/integration_stubs.sh` writes a placeholder for each one, pointing at `demo-test` with the staging package / bundle id and a well-formed placeholder API key (the Firebase SDKs refuse to start on a malformed one). It writes a file **only when it is missing or is an earlier stub** (it names `demo-test`). A real `flutterfire configure` output is never overwritten. Both files are gitignored, so a stub is never committed. When you set up the real staging project, replace any stub with the real file (or delete the stub first).
+The staging flavor does not build without its native Firebase config: the Android Google Services plugin needs `android/app/src/staging/google-services.json`, and the iOS build phase copies `ios/config/Staging/GoogleService-Info.plist`. `scripts/integration_stubs.sh` writes a placeholder for each one, pointing at `demo-test` with the staging package / bundle id and a well-formed placeholder API key (the Firebase SDKs refuse to start on a malformed one). It writes a file **only when it is missing or is an earlier stub** (its project id is `demo-test`). A real `flutterfire configure` output is never overwritten. Both files are gitignored, so a stub is never committed. When you set up the real staging project, replace any stub with the real file (or delete the stub first).
 
 ### Why a Secondary Firebase App
 
