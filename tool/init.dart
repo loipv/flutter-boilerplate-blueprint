@@ -108,8 +108,30 @@ int _run(List<String> args) {
     return 1;
   }
 
+  _formatDart();
   _printNextSteps(options);
   return 0;
+}
+
+/// Renaming changes line lengths and marker removal can change layout, so
+/// format the app's Dart now rather than on its first `make release-preflight`.
+/// A failure only warns: the app is complete either way.
+void _formatDart() {
+  final dirs = [
+    'lib',
+    'test',
+    'integration_test',
+  ].where((dir) => Directory(dir).existsSync()).toList();
+  final result = Process.runSync(Platform.resolvedExecutable, [
+    'format',
+    ...dirs,
+  ]);
+  if (result.exitCode != 0) {
+    stderr.writeln(
+      'dart format failed (exit ${result.exitCode}); run '
+      '`dart format ${dirs.join(' ')}` yourself.\n${result.stderr}',
+    );
+  }
 }
 
 InitOptions _resolve(ParsedArgs p) {
