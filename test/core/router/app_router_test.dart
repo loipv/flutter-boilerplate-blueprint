@@ -35,12 +35,10 @@ void main() {
     authStates = StreamController<UserEntity?>();
     // Not awaited: close() only completes once a listener drains the stream.
     addTearDown(() => unawaited(authStates.close()));
-    when(
-      () => authRepo.authStateChanges(),
-    ).thenAnswer((_) => authStates.stream);
-    when(
-      () => userRepo.getUserStream(any()),
-    ).thenAnswer((_) => Stream.value(null));
+    when(() => authRepo.authStateChanges())
+        .thenAnswer((_) => authStates.stream);
+    when(() => userRepo.getUserStream(any()))
+        .thenAnswer((_) => Stream.value(null));
   });
 
   /// Seeds SharedPreferences, pumps the app on [routerProvider] and returns

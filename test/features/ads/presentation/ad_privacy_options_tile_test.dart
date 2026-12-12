@@ -37,9 +37,8 @@ void main() {
         debugGeographyEea: any(named: 'debugGeographyEea'),
       ),
     ).thenAnswer((_) async => consent);
-    when(
-      () => repository.showPrivacyOptions(),
-    ).thenAnswer((_) async => consent);
+    when(() => repository.showPrivacyOptions())
+        .thenAnswer((_) async => consent);
     return pumpApp(
       tester,
       const AdPrivacyOptionsTile(header: Text('Ads header')),

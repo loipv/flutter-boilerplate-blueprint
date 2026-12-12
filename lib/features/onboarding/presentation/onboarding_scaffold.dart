@@ -42,9 +42,8 @@ class OnboardingScaffold extends ConsumerWidget {
               builder: (context, value, _) => LinearProgressIndicator(
                 value: value,
                 minHeight: 4,
-                backgroundColor: Theme.of(
-                  context,
-                ).colorScheme.primary.withValues(alpha: 0.1),
+                backgroundColor: Theme.of(context).colorScheme.primary
+                    .withValues(alpha: 0.1),
                 color: Theme.of(context).colorScheme.primary,
               ),
             ),

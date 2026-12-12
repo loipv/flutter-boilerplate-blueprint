@@ -8,8 +8,7 @@ import 'package:flutter/widgets.dart';
 /// `inactive` -> `resumed` alone (system alerts, permission prompts, Control
 /// Center) does not count.
 class AppOpenAdObserver extends WidgetsBindingObserver {
-  AppOpenAdObserver({required Future<bool> Function() onResumed})
-    : _onResumed = onResumed;
+  AppOpenAdObserver({required this._onResumed});
 
   final Future<bool> Function() _onResumed;
   bool _backgrounded = false;

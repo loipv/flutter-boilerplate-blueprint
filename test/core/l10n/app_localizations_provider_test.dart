@@ -34,14 +34,11 @@ void main() {
       expect(l10n.localeName, 'vi');
     });
 
-    test(
-      'Given unsupported stored fr and system [en], When resolved, Then English',
-      () {
-        final l10n = appLocalizationsFor('fr', const [Locale('en')]);
+    test('Given unsupported stored fr and system [en], When resolved, Then English', () {
+      final l10n = appLocalizationsFor('fr', const [Locale('en')]);
 
-        expect(l10n.localeName, 'en');
-      },
-    );
+      expect(l10n.localeName, 'en');
+    });
   });
 
   group('appLocalizationsProvider', () {
@@ -59,31 +56,22 @@ void main() {
       },
     );
 
-    test(
-      "Given no stored value and the test platform locale en_US, When read, Then languageNativeName is 'English'",
-      () async {
-        final c = createContainer();
-        await c.read(localeProvider.future);
+    test("Given no stored value and the test platform locale en_US, When read, Then languageNativeName is 'English'", () async {
+      final c = createContainer();
+      await c.read(localeProvider.future);
 
-        expect(c.read(appLocalizationsProvider).languageNativeName, 'English');
-      },
-    );
+      expect(c.read(appLocalizationsProvider).languageNativeName, 'English');
+    });
 
-    test(
-      "Given stored 'en', When setLocale(vi) is called, Then a re-read returns Vietnamese",
-      () async {
-        SharedPreferences.setMockInitialValues({'locale_code': 'en'});
-        final c = createContainer();
-        await c.read(localeProvider.future);
-        expect(c.read(appLocalizationsProvider).languageNativeName, 'English');
+    test("Given stored 'en', When setLocale(vi) is called, Then a re-read returns Vietnamese", () async {
+      SharedPreferences.setMockInitialValues({'locale_code': 'en'});
+      final c = createContainer();
+      await c.read(localeProvider.future);
+      expect(c.read(appLocalizationsProvider).languageNativeName, 'English');
 
-        await c.read(localeProvider.notifier).setLocale(const Locale('vi'));
+      await c.read(localeProvider.notifier).setLocale(const Locale('vi'));
 
-        expect(
-          c.read(appLocalizationsProvider).languageNativeName,
-          'Tiếng Việt',
-        );
-      },
-    );
+      expect(c.read(appLocalizationsProvider).languageNativeName, 'Tiếng Việt');
+    });
   });
 }

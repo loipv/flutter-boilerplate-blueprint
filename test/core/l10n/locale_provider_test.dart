@@ -36,33 +36,27 @@ void main() {
       expect(await c.read(localeProvider.future), isNull);
     });
 
-    test(
-      "Given setLocale(Locale('vi')), When called, Then state is vi and prefs 'locale_code' is 'vi'",
-      () async {
-        final c = createContainer();
-        await c.read(localeProvider.future);
+    test("Given setLocale(Locale('vi')), When called, Then state is vi and prefs 'locale_code' is 'vi'", () async {
+      final c = createContainer();
+      await c.read(localeProvider.future);
 
-        await c.read(localeProvider.notifier).setLocale(const Locale('vi'));
+      await c.read(localeProvider.notifier).setLocale(const Locale('vi'));
 
-        expect(c.read(localeProvider).value, const Locale('vi'));
-        final prefs = await SharedPreferences.getInstance();
-        expect(prefs.getString('locale_code'), 'vi');
-      },
-    );
+      expect(c.read(localeProvider).value, const Locale('vi'));
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getString('locale_code'), 'vi');
+    });
 
-    test(
-      "Given stored 'vi', When setLocale(null), Then state is null and 'locale_code' is removed",
-      () async {
-        SharedPreferences.setMockInitialValues({'locale_code': 'vi'});
-        final c = createContainer();
-        await c.read(localeProvider.future);
+    test("Given stored 'vi', When setLocale(null), Then state is null and 'locale_code' is removed", () async {
+      SharedPreferences.setMockInitialValues({'locale_code': 'vi'});
+      final c = createContainer();
+      await c.read(localeProvider.future);
 
-        await c.read(localeProvider.notifier).setLocale(null);
+      await c.read(localeProvider.notifier).setLocale(null);
 
-        expect(c.read(localeProvider).value, isNull);
-        final prefs = await SharedPreferences.getInstance();
-        expect(prefs.containsKey('locale_code'), isFalse);
-      },
-    );
+      expect(c.read(localeProvider).value, isNull);
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.containsKey('locale_code'), isFalse);
+    });
   });
 }

@@ -205,9 +205,8 @@ void main() {
 
   test('Given consent changes to canRequestAds false via '
       'showPrivacyOptions, Then every format is false', () async {
-    when(
-      () => repository.showPrivacyOptions(),
-    ).thenAnswer((_) async => noAdsConsent);
+    when(() => repository.showPrivacyOptions())
+        .thenAnswer((_) async => noAdsConsent);
     final container = makeContainer();
     for (final format in AdFormat.values) {
       expect(await read(container, format), isTrue);

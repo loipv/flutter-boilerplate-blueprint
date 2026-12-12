@@ -25,9 +25,8 @@ void main() {
         properties: any(named: 'properties'),
       ),
     ).thenAnswer((_) async {});
-    when(
-      () => posthog.screen(screenName: any(named: 'screenName')),
-    ).thenAnswer((_) async {});
+    when(() => posthog.screen(screenName: any(named: 'screenName')))
+        .thenAnswer((_) async {});
     when(() => posthog.reset()).thenAnswer((_) async {});
     // END_POSTHOG
     repository = PostHogAnalyticsRepository(
@@ -55,9 +54,8 @@ void main() {
       () async {
         await repository.captureEvent('e', properties: {'k': 'v'});
 
-        verify(
-          () => posthog.capture(eventName: 'e', properties: {'k': 'v'}),
-        ).called(1);
+        verify(() => posthog.capture(eventName: 'e', properties: {'k': 'v'}))
+            .called(1);
       },
     );
 
@@ -81,9 +79,8 @@ void main() {
     });
 
     test('Given the SDK throws, When called, Then it is swallowed', () async {
-      when(
-        () => posthog.screen(screenName: any(named: 'screenName')),
-      ).thenThrow(Exception('boom'));
+      when(() => posthog.screen(screenName: any(named: 'screenName')))
+          .thenThrow(Exception('boom'));
 
       await expectLater(repository.captureScreen('Home'), completes);
     });

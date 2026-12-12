@@ -76,9 +76,8 @@ class _MainScaffoldState extends ConsumerState<MainScaffold>
       ),
       bottomNavigationBar: NavigationBarTheme(
         data: NavigationBarThemeData(
-          indicatorColor: Theme.of(
-            context,
-          ).colorScheme.primary.withValues(alpha: 0.12),
+          indicatorColor: Theme.of(context).colorScheme.primary
+              .withValues(alpha: 0.12),
           labelTextStyle: WidgetStateProperty.resolveWith((states) {
             final isSelected = states.contains(WidgetState.selected);
             return TextStyle(

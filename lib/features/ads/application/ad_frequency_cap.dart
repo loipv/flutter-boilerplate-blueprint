@@ -1,10 +1,6 @@
 /// Paces full-screen ads: one every [minInterval] at most.
 class AdFrequencyCap {
-  AdFrequencyCap({
-    required Duration Function() minInterval,
-    DateTime Function() now = DateTime.now,
-  }) : _minInterval = minInterval,
-       _now = now;
+  AdFrequencyCap({required this._minInterval, this._now = DateTime.now});
 
   final Duration Function() _minInterval;
   final DateTime Function() _now;

@@ -25,12 +25,10 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     authRepo = MockAuthRepository();
     userRepo = MockUserRepository();
-    when(
-      () => authRepo.authStateChanges(),
-    ).thenAnswer((_) => Stream.value(user));
-    when(
-      () => userRepo.getUserStream(any()),
-    ).thenAnswer((_) => Stream.value(user));
+    when(() => authRepo.authStateChanges())
+        .thenAnswer((_) => Stream.value(user));
+    when(() => userRepo.getUserStream(any()))
+        .thenAnswer((_) => Stream.value(user));
     when(() => userRepo.savePreferences(any(), any())).thenAnswer((_) async {});
   });
 
@@ -55,12 +53,10 @@ void main() {
     testWidgets('Given a user with an empty display name and no email, When '
         'pumped, Then the account tile falls back to Guest', (tester) async {
       const blankUser = UserEntity(id: 'u1', displayName: '');
-      when(
-        () => authRepo.authStateChanges(),
-      ).thenAnswer((_) => Stream.value(blankUser));
-      when(
-        () => userRepo.getUserStream(any()),
-      ).thenAnswer((_) => Stream.value(blankUser));
+      when(() => authRepo.authStateChanges())
+          .thenAnswer((_) => Stream.value(blankUser));
+      when(() => userRepo.getUserStream(any()))
+          .thenAnswer((_) => Stream.value(blankUser));
 
       await pump(tester);
 
@@ -101,9 +97,8 @@ void main() {
     testWidgets("Given savePreferences throws, When 'Tiếng Việt' is "
         "selected, Then 'Ngôn ngữ' is still shown and no exception is "
         'reported', (tester) async {
-      when(
-        () => userRepo.savePreferences(any(), any()),
-      ).thenThrow(StateError('boom'));
+      when(() => userRepo.savePreferences(any(), any()))
+          .thenThrow(StateError('boom'));
       await pump(tester);
 
       await selectVietnamese(tester);
@@ -141,12 +136,10 @@ void main() {
         id: 'u1',
         preferences: UserPreferences(notificationTime: '08:00'),
       );
-      when(
-        () => authRepo.authStateChanges(),
-      ).thenAnswer((_) => Stream.value(reminderUser));
-      when(
-        () => userRepo.getUserStream(any()),
-      ).thenAnswer((_) => Stream.value(reminderUser));
+      when(() => authRepo.authStateChanges())
+          .thenAnswer((_) => Stream.value(reminderUser));
+      when(() => userRepo.getUserStream(any()))
+          .thenAnswer((_) => Stream.value(reminderUser));
 
       await pump(tester, locale: const Locale('vi'));
 

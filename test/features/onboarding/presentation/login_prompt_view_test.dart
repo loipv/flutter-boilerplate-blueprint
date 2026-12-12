@@ -99,9 +99,8 @@ void main() {
       'Given Apple sign-in fails with apple-unavailable, When the Apple button is tapped, Then a snackbar shows the Apple message',
       (tester) async {
         final authRepo = MockAuthRepository();
-        when(
-          () => authRepo.authStateChanges(),
-        ).thenAnswer((_) => Stream.value(anonUser));
+        when(() => authRepo.authStateChanges())
+            .thenAnswer((_) => Stream.value(anonUser));
         when(() => authRepo.signInWithApple()).thenAnswer(
           (_) async => throw const Failure.auth('apple-unavailable'),
         );

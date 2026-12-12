@@ -50,9 +50,8 @@ void main() {
     final deadline = DateTime.now().add(const Duration(seconds: 20));
     Map<String, dynamic>? data;
     while (DateTime.now().isBefore(deadline)) {
-      final snap = await userDoc(
-        uid,
-      ).get(const GetOptions(source: Source.server));
+      final snap = await userDoc(uid)
+          .get(const GetOptions(source: Source.server));
       data = snap.data();
       if (data != null && matches(data)) return data;
       await tester.pump(const Duration(milliseconds: 200));
@@ -64,12 +63,10 @@ void main() {
   Future<String> signInReturningUser() async {
     final credential = await auth.signInAnonymously();
     final uid = credential.user!.uid;
-    await FirebaseUserRepository(
-      firestore,
-    ).recordLogin(uid, signInProvider: 'anonymous');
-    final snap = await userDoc(
-      uid,
-    ).get(const GetOptions(source: Source.server));
+    await FirebaseUserRepository(firestore)
+        .recordLogin(uid, signInProvider: 'anonymous');
+    final snap = await userDoc(uid)
+        .get(const GetOptions(source: Source.server));
     expect(snap.exists, isTrue, reason: 'recordLogin should create the doc');
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(AppConstants.onboardingCompleteKey, true);

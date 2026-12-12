@@ -243,11 +243,7 @@ class _ShowState {
 }
 
 class _FullScreenAd implements LoadedAd {
-  _FullScreenAd({
-    required void Function() dispose,
-    required Future<void> Function(_ShowState) show,
-  }) : _dispose = dispose,
-       _show = show;
+  _FullScreenAd({required this._dispose, required this._show});
 
   final void Function() _dispose;
   final Future<void> Function(_ShowState) _show;

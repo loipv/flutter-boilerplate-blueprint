@@ -99,9 +99,8 @@ void main() {
       () => googleAccount.authentication,
     ).thenReturn(const GoogleSignInAuthentication(idToken: 'google-id-token'));
     when(() => googleAccount.displayName).thenReturn(null);
-    when(
-      () => googleSignIn.authenticate(),
-    ).thenAnswer((_) async => googleAccount);
+    when(() => googleSignIn.authenticate())
+        .thenAnswer((_) async => googleAccount);
     when(() => googleSignIn.signOut()).thenAnswer((_) async {});
     when(() => analytics.reset()).thenAnswer((_) async {});
   });
@@ -162,22 +161,17 @@ void main() {
   }
 
   group('authStateChanges', () {
-    test(
-      'Given a signed-in user, When listening, Then the current user is emitted first and then the stream events',
-      () async {
-        final auth = MockFirebaseAuth(
-          signedIn: true,
-          mockUser: MockUser(uid: 'u1', displayName: 'Ada'),
-        );
+    test('Given a signed-in user, When listening, Then the current user is emitted first and then the stream events', () async {
+      final auth = MockFirebaseAuth(
+        signedIn: true,
+        mockUser: MockUser(uid: 'u1', displayName: 'Ada'),
+      );
 
-        final events = await buildRepo(
-          auth,
-        ).authStateChanges().take(2).toList();
+      final events = await buildRepo(auth).authStateChanges().take(2).toList();
 
-        expect(events.map((e) => e?.id), ['u1', 'u1']);
-        expect(events.first?.displayName, 'Ada');
-      },
-    );
+      expect(events.map((e) => e?.id), ['u1', 'u1']);
+      expect(events.first?.displayName, 'Ada');
+    });
 
     test(
       'Given signed out, When listening, Then the first event is null',
@@ -192,20 +186,17 @@ void main() {
   });
 
   group('currentUser', () {
-    test(
-      'Given a signed-in user, When reading currentUser, Then it returns that user as an entity',
-      () {
-        final auth = MockFirebaseAuth(
-          signedIn: true,
-          mockUser: MockUser(uid: 'u1', email: 'ada@example.com'),
-        );
+    test('Given a signed-in user, When reading currentUser, Then it returns that user as an entity', () {
+      final auth = MockFirebaseAuth(
+        signedIn: true,
+        mockUser: MockUser(uid: 'u1', email: 'ada@example.com'),
+      );
 
-        final user = buildRepo(auth).currentUser;
+      final user = buildRepo(auth).currentUser;
 
-        expect(user?.id, 'u1');
-        expect(user?.email, 'ada@example.com');
-      },
-    );
+      expect(user?.id, 'u1');
+      expect(user?.email, 'ada@example.com');
+    });
 
     test(
       'Given signed out, When reading currentUser, Then it returns null',
@@ -216,476 +207,386 @@ void main() {
   });
 
   group('signInAnonymously', () {
-    test(
-      'Given success and a name, When signing in, Then it returns an anonymous entity with that displayName',
-      () async {
-        final auth = MockFirebaseAuth();
+    test('Given success and a name, When signing in, Then it returns an anonymous entity with that displayName', () async {
+      final auth = MockFirebaseAuth();
 
-        final user = await buildRepo(auth).signInAnonymously(name: 'Ada');
+      final user = await buildRepo(auth).signInAnonymously(name: 'Ada');
 
-        expect(user.isAnonymous, isTrue);
-        expect(user.signInProvider, 'anonymous');
-        expect(user.displayName, 'Ada');
-      },
-    );
+      expect(user.isAnonymous, isTrue);
+      expect(user.signInProvider, 'anonymous');
+      expect(user.displayName, 'Ada');
+    });
 
-    test(
-      'Given success and no name, When signing in, Then it returns an anonymous entity without a displayName',
-      () async {
-        final user = await buildRepo(MockFirebaseAuth()).signInAnonymously();
+    test('Given success and no name, When signing in, Then it returns an anonymous entity without a displayName', () async {
+      final user = await buildRepo(MockFirebaseAuth()).signInAnonymously();
 
-        expect(user.isAnonymous, isTrue);
-        expect(user.displayName, isNull);
-      },
-    );
+      expect(user.isAnonymous, isTrue);
+      expect(user.displayName, isNull);
+    });
 
-    test(
-      'Given operation-not-allowed, When signing in, Then it throws Failure.auth with the exception message',
-      () async {
-        final auth = MockFirebaseAuth();
-        whenCalling(Invocation.method(#signInAnonymously, null))
-            .on(auth)
-            .thenThrow(
-              _authError('operation-not-allowed', 'Anonymous auth disabled'),
-            );
+    test('Given operation-not-allowed, When signing in, Then it throws Failure.auth with the exception message', () async {
+      final auth = MockFirebaseAuth();
+      whenCalling(Invocation.method(#signInAnonymously, null))
+          .on(auth)
+          .thenThrow(
+            _authError('operation-not-allowed', 'Anonymous auth disabled'),
+          );
 
-        await expectLater(
-          buildRepo(auth).signInAnonymously(),
-          throwsA(const Failure.auth('Anonymous auth disabled')),
-        );
-      },
-    );
+      await expectLater(
+        buildRepo(auth).signInAnonymously(),
+        throwsA(const Failure.auth('Anonymous auth disabled')),
+      );
+    });
 
-    test(
-      'Given an unexpected error, When signing in, Then it throws Failure.unknown',
-      () async {
-        final auth = MockFirebaseAuth();
-        whenCalling(
-          Invocation.method(#signInAnonymously, null),
-        ).on(auth).thenThrow(Exception('boom'));
+    test('Given an unexpected error, When signing in, Then it throws Failure.unknown', () async {
+      final auth = MockFirebaseAuth();
+      whenCalling(Invocation.method(#signInAnonymously, null))
+          .on(auth)
+          .thenThrow(Exception('boom'));
 
-        await expectLater(
-          buildRepo(auth).signInAnonymously(),
-          throwsA(isA<UnknownFailure>()),
-        );
-      },
-    );
+      await expectLater(
+        buildRepo(auth).signInAnonymously(),
+        throwsA(isA<UnknownFailure>()),
+      );
+    });
   });
 
   group('signInWithGoogle', () {
-    test(
-      'Given signed out and an account with an idToken, When signing in, Then it returns a non-anonymous entity',
-      () async {
-        final auth = MockFirebaseAuth(
-          mockUser: MockUser(
-            uid: 'g1',
-            displayName: 'Ada',
-            providerData: [_FakeUserInfo('google.com')],
-          ),
-        );
+    test('Given signed out and an account with an idToken, When signing in, Then it returns a non-anonymous entity', () async {
+      final auth = MockFirebaseAuth(
+        mockUser: MockUser(
+          uid: 'g1',
+          displayName: 'Ada',
+          providerData: [_FakeUserInfo('google.com')],
+        ),
+      );
 
-        final user = await buildRepo(auth).signInWithGoogle();
+      final user = await buildRepo(auth).signInWithGoogle();
 
-        expect(user.id, 'g1');
-        expect(user.isAnonymous, isFalse);
-        expect(user.signInProvider, 'google');
-        verify(() => googleSignIn.authenticate()).called(1);
-      },
-    );
+      expect(user.id, 'g1');
+      expect(user.isAnonymous, isFalse);
+      expect(user.signInProvider, 'google');
+      verify(() => googleSignIn.authenticate()).called(1);
+    });
 
-    test(
-      'Given an anonymous current user, When signing in, Then it links instead of signing in and keeps the uid',
-      () async {
-        // mocktail SDK doubles: MockUser cannot complete an anonymous link.
-        final fixture = linkableAnonymousUser(linkedProviderId: 'google.com');
+    test('Given an anonymous current user, When signing in, Then it links instead of signing in and keeps the uid', () async {
+      // mocktail SDK doubles: MockUser cannot complete an anonymous link.
+      final fixture = linkableAnonymousUser(linkedProviderId: 'google.com');
 
-        final user = await buildRepo(fixture.auth).signInWithGoogle();
+      final user = await buildRepo(fixture.auth).signInWithGoogle();
 
-        expect(user.id, 'anon-uid');
-        expect(user.isAnonymous, isFalse);
-        expect(user.signInProvider, 'google');
-        verify(() => fixture.user.linkWithCredential(any())).called(1);
-        verifyNever(() => fixture.auth.signInWithCredential(any()));
-      },
-    );
+      expect(user.id, 'anon-uid');
+      expect(user.isAnonymous, isFalse);
+      expect(user.signInProvider, 'google');
+      verify(() => fixture.user.linkWithCredential(any())).called(1);
+      verifyNever(() => fixture.auth.signInWithCredential(any()));
+    });
 
-    test(
-      'Given an anonymous user whose link hits credential-already-in-use, When signing in, Then it signs in to the existing account',
-      () async {
-        final auth = await anonymousAuth();
-        final anonymous = auth.currentUser!;
-        whenCalling(
-          Invocation.method(#linkWithCredential, null),
-        ).on(anonymous).thenThrow(_authError('credential-already-in-use'));
+    test('Given an anonymous user whose link hits credential-already-in-use, When signing in, Then it signs in to the existing account', () async {
+      final auth = await anonymousAuth();
+      final anonymous = auth.currentUser!;
+      whenCalling(Invocation.method(#linkWithCredential, null))
+          .on(anonymous)
+          .thenThrow(_authError('credential-already-in-use'));
 
-        final user = await buildRepo(auth).signInWithGoogle();
+      final user = await buildRepo(auth).signInWithGoogle();
 
-        expect(user.isAnonymous, isFalse);
-        expect(user.id, isNot(anonymous.uid));
-      },
-    );
+      expect(user.isAnonymous, isFalse);
+      expect(user.id, isNot(anonymous.uid));
+    });
 
-    test(
-      'Given an anonymous user whose link hits email-already-in-use, When signing in, Then it throws Failure.auth(email-already-in-use)',
-      () async {
-        final auth = await anonymousAuth();
-        whenCalling(
-          Invocation.method(#linkWithCredential, null),
-        ).on(auth.currentUser!).thenThrow(_authError('email-already-in-use'));
+    test('Given an anonymous user whose link hits email-already-in-use, When signing in, Then it throws Failure.auth(email-already-in-use)', () async {
+      final auth = await anonymousAuth();
+      whenCalling(Invocation.method(#linkWithCredential, null))
+          .on(auth.currentUser!)
+          .thenThrow(_authError('email-already-in-use'));
 
-        await expectLater(
-          buildRepo(auth).signInWithGoogle(),
-          throwsA(const Failure.auth('email-already-in-use')),
-        );
-      },
-    );
+      await expectLater(
+        buildRepo(auth).signInWithGoogle(),
+        throwsA(const Failure.auth('email-already-in-use')),
+      );
+    });
 
-    test(
-      'Given an anonymous user whose link hits another error, When signing in, Then it throws Failure.auth with that code',
-      () async {
-        final auth = await anonymousAuth();
-        whenCalling(
-          Invocation.method(#linkWithCredential, null),
-        ).on(auth.currentUser!).thenThrow(_authError('network-request-failed'));
+    test('Given an anonymous user whose link hits another error, When signing in, Then it throws Failure.auth with that code', () async {
+      final auth = await anonymousAuth();
+      whenCalling(Invocation.method(#linkWithCredential, null))
+          .on(auth.currentUser!)
+          .thenThrow(_authError('network-request-failed'));
 
-        await expectLater(
-          buildRepo(auth).signInWithGoogle(),
-          throwsA(const Failure.auth('network-request-failed')),
-        );
-      },
-    );
+      await expectLater(
+        buildRepo(auth).signInWithGoogle(),
+        throwsA(const Failure.auth('network-request-failed')),
+      );
+    });
 
-    test(
-      'Given the user cancels, When signing in, Then it throws Failure.auth(canceled)',
-      () async {
-        when(() => googleSignIn.authenticate()).thenThrow(
-          const GoogleSignInException(code: GoogleSignInExceptionCode.canceled),
-        );
+    test('Given the user cancels, When signing in, Then it throws Failure.auth(canceled)', () async {
+      when(() => googleSignIn.authenticate()).thenThrow(
+        const GoogleSignInException(code: GoogleSignInExceptionCode.canceled),
+      );
 
-        await expectLater(
-          buildRepo(MockFirebaseAuth()).signInWithGoogle(),
-          throwsA(const Failure.auth('canceled')),
-        );
-      },
-    );
+      await expectLater(
+        buildRepo(MockFirebaseAuth()).signInWithGoogle(),
+        throwsA(const Failure.auth('canceled')),
+      );
+    });
 
-    test(
-      'Given any other GoogleSignInException, When signing in, Then it throws Failure.unknown',
-      () async {
-        when(() => googleSignIn.authenticate()).thenThrow(
-          const GoogleSignInException(
-            code: GoogleSignInExceptionCode.interrupted,
-          ),
-        );
+    test('Given any other GoogleSignInException, When signing in, Then it throws Failure.unknown', () async {
+      when(() => googleSignIn.authenticate()).thenThrow(
+        const GoogleSignInException(
+          code: GoogleSignInExceptionCode.interrupted,
+        ),
+      );
 
-        await expectLater(
-          buildRepo(MockFirebaseAuth()).signInWithGoogle(),
-          throwsA(isA<UnknownFailure>()),
-        );
-      },
-    );
+      await expectLater(
+        buildRepo(MockFirebaseAuth()).signInWithGoogle(),
+        throwsA(isA<UnknownFailure>()),
+      );
+    });
 
-    test(
-      'Given Firebase throws credential-already-in-use, When signing in, Then it throws Failure.auth(credential-already-in-use)',
-      () async {
-        final auth = MockFirebaseAuth();
-        whenCalling(
-          Invocation.method(#signInWithCredential, null),
-        ).on(auth).thenThrow(_authError('credential-already-in-use'));
+    test('Given Firebase throws credential-already-in-use, When signing in, Then it throws Failure.auth(credential-already-in-use)', () async {
+      final auth = MockFirebaseAuth();
+      whenCalling(Invocation.method(#signInWithCredential, null))
+          .on(auth)
+          .thenThrow(_authError('credential-already-in-use'));
 
-        await expectLater(
-          buildRepo(auth).signInWithGoogle(),
-          throwsA(const Failure.auth('credential-already-in-use')),
-        );
-      },
-    );
+      await expectLater(
+        buildRepo(auth).signInWithGoogle(),
+        throwsA(const Failure.auth('credential-already-in-use')),
+      );
+    });
 
-    test(
-      'Given no Firebase displayName and a Google displayName, When signing in, Then the entity uses the Google displayName',
-      () async {
-        when(() => googleAccount.displayName).thenReturn('Ada');
-        final auth = MockFirebaseAuth(mockUser: MockUser(uid: 'g2'));
+    test('Given no Firebase displayName and a Google displayName, When signing in, Then the entity uses the Google displayName', () async {
+      when(() => googleAccount.displayName).thenReturn('Ada');
+      final auth = MockFirebaseAuth(mockUser: MockUser(uid: 'g2'));
 
-        final user = await buildRepo(auth).signInWithGoogle();
+      final user = await buildRepo(auth).signInWithGoogle();
 
-        expect(user.displayName, 'Ada');
-      },
-    );
+      expect(user.displayName, 'Ada');
+    });
 
-    test(
-      'Given an unexpected error, When signing in, Then it throws Failure.unknown',
-      () async {
-        when(() => googleSignIn.authenticate()).thenThrow(Exception('boom'));
+    test('Given an unexpected error, When signing in, Then it throws Failure.unknown', () async {
+      when(() => googleSignIn.authenticate()).thenThrow(Exception('boom'));
 
-        await expectLater(
-          buildRepo(MockFirebaseAuth()).signInWithGoogle(),
-          throwsA(isA<UnknownFailure>()),
-        );
-      },
-    );
+      await expectLater(
+        buildRepo(MockFirebaseAuth()).signInWithGoogle(),
+        throwsA(isA<UnknownFailure>()),
+      );
+    });
   });
 
   group('signInWithApple', () {
-    test(
-      'Given isAndroid is omitted on a non-Android test host, When signing in, Then it uses the native Apple fetcher',
-      () async {
-        final repo = FirebaseAuthRepository(
-          MockFirebaseAuth(mockUser: MockUser(uid: 'a1')),
-          analytics,
-          googleSignIn: googleSignIn,
-          fetchAppleCredential: apple.call,
-        );
+    test('Given isAndroid is omitted on a non-Android test host, When signing in, Then it uses the native Apple fetcher', () async {
+      final repo = FirebaseAuthRepository(
+        MockFirebaseAuth(mockUser: MockUser(uid: 'a1')),
+        analytics,
+        googleSignIn: googleSignIn,
+        fetchAppleCredential: apple.call,
+      );
 
-        final user = await repo.signInWithApple();
+      final user = await repo.signInWithApple();
 
-        expect(user.id, 'a1');
-        expect(apple.calls, hasLength(1));
-      },
-    );
+      expect(user.id, 'a1');
+      expect(apple.calls, hasLength(1));
+    });
 
-    test(
-      'Given a credential with an identityToken, When signing in, Then it returns the entity and requests email and fullName with a nonce',
-      () async {
-        final auth = MockFirebaseAuth(
-          mockUser: MockUser(
-            uid: 'a1',
-            providerData: [_FakeUserInfo('apple.com')],
-          ),
-        );
+    test('Given a credential with an identityToken, When signing in, Then it returns the entity and requests email and fullName with a nonce', () async {
+      final auth = MockFirebaseAuth(
+        mockUser: MockUser(
+          uid: 'a1',
+          providerData: [_FakeUserInfo('apple.com')],
+        ),
+      );
 
-        final user = await buildRepo(auth).signInWithApple();
+      final user = await buildRepo(auth).signInWithApple();
 
-        expect(user.id, 'a1');
-        expect(user.signInProvider, 'apple');
-        expect(user.displayName, isNull);
-        expect(apple.calls, hasLength(1));
-        expect(apple.calls.single.scopes, [
-          AppleIDAuthorizationScopes.email,
-          AppleIDAuthorizationScopes.fullName,
-        ]);
-        expect(apple.calls.single.nonce, hasLength(64));
-      },
-    );
+      expect(user.id, 'a1');
+      expect(user.signInProvider, 'apple');
+      expect(user.displayName, isNull);
+      expect(apple.calls, hasLength(1));
+      expect(apple.calls.single.scopes, [
+        AppleIDAuthorizationScopes.email,
+        AppleIDAuthorizationScopes.fullName,
+      ]);
+      expect(apple.calls.single.nonce, hasLength(64));
+    });
 
-    test(
-      'Given givenName Ada and familyName L, When signing in, Then the displayName is "Ada L"',
-      () async {
-        apple = _AppleFetcherSpy(
-          () async => _appleCredential(givenName: 'Ada', familyName: 'L'),
-        );
-        final auth = MockFirebaseAuth(mockUser: MockUser(uid: 'a1'));
+    test('Given givenName Ada and familyName L, When signing in, Then the displayName is "Ada L"', () async {
+      apple = _AppleFetcherSpy(
+        () async => _appleCredential(givenName: 'Ada', familyName: 'L'),
+      );
+      final auth = MockFirebaseAuth(mockUser: MockUser(uid: 'a1'));
 
-        final user = await buildRepo(auth).signInWithApple();
+      final user = await buildRepo(auth).signInWithApple();
 
-        expect(user.displayName, 'Ada L');
-      },
-    );
+      expect(user.displayName, 'Ada L');
+    });
 
-    test(
-      'Given a null identityToken, When signing in, Then it throws Failure.auth(apple-unavailable)',
-      () async {
-        apple = _AppleFetcherSpy(
-          () async => _appleCredential(identityToken: null),
-        );
+    test('Given a null identityToken, When signing in, Then it throws Failure.auth(apple-unavailable)', () async {
+      apple = _AppleFetcherSpy(
+        () async => _appleCredential(identityToken: null),
+      );
 
-        await expectLater(
-          buildRepo(MockFirebaseAuth()).signInWithApple(),
-          throwsA(const Failure.auth('apple-unavailable')),
-        );
-      },
-    );
+      await expectLater(
+        buildRepo(MockFirebaseAuth()).signInWithApple(),
+        throwsA(const Failure.auth('apple-unavailable')),
+      );
+    });
 
-    test(
-      'Given the user cancels, When signing in, Then it throws Failure.auth(canceled)',
-      () async {
-        apple = _AppleFetcherSpy(
-          () async => throw const SignInWithAppleAuthorizationException(
-            code: AuthorizationErrorCode.canceled,
-            message: 'canceled',
-          ),
-        );
+    test('Given the user cancels, When signing in, Then it throws Failure.auth(canceled)', () async {
+      apple = _AppleFetcherSpy(
+        () async => throw const SignInWithAppleAuthorizationException(
+          code: AuthorizationErrorCode.canceled,
+          message: 'canceled',
+        ),
+      );
 
-        await expectLater(
-          buildRepo(MockFirebaseAuth()).signInWithApple(),
-          throwsA(const Failure.auth('canceled')),
-        );
-      },
-    );
+      await expectLater(
+        buildRepo(MockFirebaseAuth()).signInWithApple(),
+        throwsA(const Failure.auth('canceled')),
+      );
+    });
 
-    test(
-      'Given an unknown authorization error, When signing in, Then it throws Failure.auth(apple-unavailable)',
-      () async {
-        apple = _AppleFetcherSpy(
-          () async => throw const SignInWithAppleAuthorizationException(
-            code: AuthorizationErrorCode.unknown,
-            message: 'error 1000',
-          ),
-        );
+    test('Given an unknown authorization error, When signing in, Then it throws Failure.auth(apple-unavailable)', () async {
+      apple = _AppleFetcherSpy(
+        () async => throw const SignInWithAppleAuthorizationException(
+          code: AuthorizationErrorCode.unknown,
+          message: 'error 1000',
+        ),
+      );
 
-        await expectLater(
-          buildRepo(MockFirebaseAuth()).signInWithApple(),
-          throwsA(const Failure.auth('apple-unavailable')),
-        );
-      },
-    );
+      await expectLater(
+        buildRepo(MockFirebaseAuth()).signInWithApple(),
+        throwsA(const Failure.auth('apple-unavailable')),
+      );
+    });
 
-    test(
-      'Given a failed authorization error, When signing in, Then it throws Failure.unknown',
-      () async {
-        apple = _AppleFetcherSpy(
-          () async => throw const SignInWithAppleAuthorizationException(
-            code: AuthorizationErrorCode.failed,
-            message: 'failed',
-          ),
-        );
+    test('Given a failed authorization error, When signing in, Then it throws Failure.unknown', () async {
+      apple = _AppleFetcherSpy(
+        () async => throw const SignInWithAppleAuthorizationException(
+          code: AuthorizationErrorCode.failed,
+          message: 'failed',
+        ),
+      );
 
-        await expectLater(
-          buildRepo(MockFirebaseAuth()).signInWithApple(),
-          throwsA(isA<UnknownFailure>()),
-        );
-      },
-    );
+      await expectLater(
+        buildRepo(MockFirebaseAuth()).signInWithApple(),
+        throwsA(isA<UnknownFailure>()),
+      );
+    });
 
-    test(
-      'Given Firebase rejects the credential, When signing in, Then it throws Failure.auth with that code',
-      () async {
-        final auth = MockFirebaseAuth();
-        whenCalling(
-          Invocation.method(#signInWithCredential, null),
-        ).on(auth).thenThrow(_authError('invalid-credential'));
+    test('Given Firebase rejects the credential, When signing in, Then it throws Failure.auth with that code', () async {
+      final auth = MockFirebaseAuth();
+      whenCalling(Invocation.method(#signInWithCredential, null))
+          .on(auth)
+          .thenThrow(_authError('invalid-credential'));
 
-        await expectLater(
-          buildRepo(auth).signInWithApple(),
-          throwsA(const Failure.auth('invalid-credential')),
-        );
-      },
-    );
+      await expectLater(
+        buildRepo(auth).signInWithApple(),
+        throwsA(const Failure.auth('invalid-credential')),
+      );
+    });
 
-    test(
-      'Given an anonymous user whose link hits email-already-in-use, When signing in, Then it throws Failure.auth(email-already-in-use)',
-      () async {
-        final auth = await anonymousAuth();
-        whenCalling(
-          Invocation.method(#linkWithCredential, null),
-        ).on(auth.currentUser!).thenThrow(_authError('email-already-in-use'));
+    test('Given an anonymous user whose link hits email-already-in-use, When signing in, Then it throws Failure.auth(email-already-in-use)', () async {
+      final auth = await anonymousAuth();
+      whenCalling(Invocation.method(#linkWithCredential, null))
+          .on(auth.currentUser!)
+          .thenThrow(_authError('email-already-in-use'));
 
-        await expectLater(
-          buildRepo(auth).signInWithApple(),
-          throwsA(const Failure.auth('email-already-in-use')),
-        );
-      },
-    );
+      await expectLater(
+        buildRepo(auth).signInWithApple(),
+        throwsA(const Failure.auth('email-already-in-use')),
+      );
+    });
 
-    test(
-      'Given an anonymous user whose link hits another error, When signing in, Then it throws Failure.auth with that code',
-      () async {
-        final auth = await anonymousAuth();
-        whenCalling(
-          Invocation.method(#linkWithCredential, null),
-        ).on(auth.currentUser!).thenThrow(_authError('network-request-failed'));
+    test('Given an anonymous user whose link hits another error, When signing in, Then it throws Failure.auth with that code', () async {
+      final auth = await anonymousAuth();
+      whenCalling(Invocation.method(#linkWithCredential, null))
+          .on(auth.currentUser!)
+          .thenThrow(_authError('network-request-failed'));
 
-        await expectLater(
-          buildRepo(auth).signInWithApple(),
-          throwsA(const Failure.auth('network-request-failed')),
-        );
-      },
-    );
+      await expectLater(
+        buildRepo(auth).signInWithApple(),
+        throwsA(const Failure.auth('network-request-failed')),
+      );
+    });
 
-    test(
-      'Given an unexpected error, When signing in, Then it throws Failure.unknown',
-      () async {
-        apple = _AppleFetcherSpy(() async => throw Exception('boom'));
+    test('Given an unexpected error, When signing in, Then it throws Failure.unknown', () async {
+      apple = _AppleFetcherSpy(() async => throw Exception('boom'));
 
-        await expectLater(
-          buildRepo(MockFirebaseAuth()).signInWithApple(),
-          throwsA(isA<UnknownFailure>()),
-        );
-      },
-    );
+      await expectLater(
+        buildRepo(MockFirebaseAuth()).signInWithApple(),
+        throwsA(isA<UnknownFailure>()),
+      );
+    });
   });
 
   group('signInWithApple on Android (web provider)', () {
-    test(
-      'Given signed out, When signing in, Then it signs in with the Apple provider without the native fetcher',
-      () async {
-        final auth = MockFirebaseAuth(
-          mockUser: MockUser(
-            uid: 'a1',
-            providerData: [_FakeUserInfo('apple.com')],
-          ),
-        );
+    test('Given signed out, When signing in, Then it signs in with the Apple provider without the native fetcher', () async {
+      final auth = MockFirebaseAuth(
+        mockUser: MockUser(
+          uid: 'a1',
+          providerData: [_FakeUserInfo('apple.com')],
+        ),
+      );
 
-        final user = await buildRepo(auth, isAndroid: true).signInWithApple();
+      final user = await buildRepo(auth, isAndroid: true).signInWithApple();
 
-        expect(user.id, 'a1');
-        expect(user.signInProvider, 'apple');
-        expect(apple.calls, isEmpty);
-      },
-    );
+      expect(user.id, 'a1');
+      expect(user.signInProvider, 'apple');
+      expect(apple.calls, isEmpty);
+    });
 
-    test(
-      'Given an anonymous current user, When signing in, Then it links the Apple provider and keeps the uid',
-      () async {
-        // mocktail SDK doubles: MockUser cannot complete an anonymous link.
-        final fixture = linkableAnonymousUser(linkedProviderId: 'apple.com');
+    test('Given an anonymous current user, When signing in, Then it links the Apple provider and keeps the uid', () async {
+      // mocktail SDK doubles: MockUser cannot complete an anonymous link.
+      final fixture = linkableAnonymousUser(linkedProviderId: 'apple.com');
 
-        final user = await buildRepo(
-          fixture.auth,
-          isAndroid: true,
-        ).signInWithApple();
+      final user = await buildRepo(
+        fixture.auth,
+        isAndroid: true,
+      ).signInWithApple();
 
-        expect(user.id, 'anon-uid');
-        expect(user.signInProvider, 'apple');
-        verify(() => fixture.user.linkWithProvider(any())).called(1);
-        verifyNever(() => fixture.auth.signInWithProvider(any()));
-      },
-    );
+      expect(user.id, 'anon-uid');
+      expect(user.signInProvider, 'apple');
+      verify(() => fixture.user.linkWithProvider(any())).called(1);
+      verifyNever(() => fixture.auth.signInWithProvider(any()));
+    });
 
-    test(
-      'Given linking hits credential-already-in-use, When signing in, Then it falls back to signing in',
-      () async {
-        final auth = await anonymousAuth();
-        final anonymous = auth.currentUser!;
-        whenCalling(
-          Invocation.method(#linkWithProvider, null),
-        ).on(anonymous).thenThrow(_authError('credential-already-in-use'));
+    test('Given linking hits credential-already-in-use, When signing in, Then it falls back to signing in', () async {
+      final auth = await anonymousAuth();
+      final anonymous = auth.currentUser!;
+      whenCalling(Invocation.method(#linkWithProvider, null))
+          .on(anonymous)
+          .thenThrow(_authError('credential-already-in-use'));
 
-        final user = await buildRepo(auth, isAndroid: true).signInWithApple();
+      final user = await buildRepo(auth, isAndroid: true).signInWithApple();
 
-        expect(user.isAnonymous, isFalse);
-        expect(user.id, isNot(anonymous.uid));
-      },
-    );
+      expect(user.isAnonymous, isFalse);
+      expect(user.id, isNot(anonymous.uid));
+    });
 
-    test(
-      'Given linking hits email-already-in-use, When signing in, Then it throws Failure.auth(email-already-in-use)',
-      () async {
-        final auth = await anonymousAuth();
-        whenCalling(
-          Invocation.method(#linkWithProvider, null),
-        ).on(auth.currentUser!).thenThrow(_authError('email-already-in-use'));
+    test('Given linking hits email-already-in-use, When signing in, Then it throws Failure.auth(email-already-in-use)', () async {
+      final auth = await anonymousAuth();
+      whenCalling(Invocation.method(#linkWithProvider, null))
+          .on(auth.currentUser!)
+          .thenThrow(_authError('email-already-in-use'));
 
-        await expectLater(
-          buildRepo(auth, isAndroid: true).signInWithApple(),
-          throwsA(const Failure.auth('email-already-in-use')),
-        );
-      },
-    );
+      await expectLater(
+        buildRepo(auth, isAndroid: true).signInWithApple(),
+        throwsA(const Failure.auth('email-already-in-use')),
+      );
+    });
 
-    test(
-      'Given linking hits another error, When signing in, Then it throws Failure.auth with the exception message',
-      () async {
-        final auth = await anonymousAuth();
-        whenCalling(Invocation.method(#linkWithProvider, null))
-            .on(auth.currentUser!)
-            .thenThrow(_authError('internal-error', 'Link broke'));
+    test('Given linking hits another error, When signing in, Then it throws Failure.auth with the exception message', () async {
+      final auth = await anonymousAuth();
+      whenCalling(Invocation.method(#linkWithProvider, null))
+          .on(auth.currentUser!)
+          .thenThrow(_authError('internal-error', 'Link broke'));
 
-        await expectLater(
-          buildRepo(auth, isAndroid: true).signInWithApple(),
-          throwsA(const Failure.auth('Link broke')),
-        );
-      },
-    );
+      await expectLater(
+        buildRepo(auth, isAndroid: true).signInWithApple(),
+        throwsA(const Failure.auth('Link broke')),
+      );
+    });
 
     for (final code in [
       'web-context-cancelled',
@@ -696,9 +597,9 @@ void main() {
         'Given the provider flow fails with $code, When signing in, Then it throws Failure.auth(canceled)',
         () async {
           final auth = MockFirebaseAuth();
-          whenCalling(
-            Invocation.method(#signInWithProvider, null),
-          ).on(auth).thenThrow(_authError(code));
+          whenCalling(Invocation.method(#signInWithProvider, null))
+              .on(auth)
+              .thenThrow(_authError(code));
 
           await expectLater(
             buildRepo(auth, isAndroid: true).signInWithApple(),
@@ -708,81 +609,66 @@ void main() {
       );
     }
 
-    test(
-      'Given the provider flow fails with another code, When signing in, Then it throws Failure.auth with the exception message',
-      () async {
-        final auth = MockFirebaseAuth();
-        whenCalling(Invocation.method(#signInWithProvider, null))
-            .on(auth)
-            .thenThrow(_authError('operation-not-allowed', 'Apple disabled'));
+    test('Given the provider flow fails with another code, When signing in, Then it throws Failure.auth with the exception message', () async {
+      final auth = MockFirebaseAuth();
+      whenCalling(Invocation.method(#signInWithProvider, null))
+          .on(auth)
+          .thenThrow(_authError('operation-not-allowed', 'Apple disabled'));
 
-        await expectLater(
-          buildRepo(auth, isAndroid: true).signInWithApple(),
-          throwsA(const Failure.auth('Apple disabled')),
-        );
-      },
-    );
+      await expectLater(
+        buildRepo(auth, isAndroid: true).signInWithApple(),
+        throwsA(const Failure.auth('Apple disabled')),
+      );
+    });
 
-    test(
-      'Given an unexpected error, When signing in, Then it throws Failure.unknown',
-      () async {
-        final auth = MockFirebaseAuth();
-        whenCalling(
-          Invocation.method(#signInWithProvider, null),
-        ).on(auth).thenThrow(Exception('boom'));
+    test('Given an unexpected error, When signing in, Then it throws Failure.unknown', () async {
+      final auth = MockFirebaseAuth();
+      whenCalling(Invocation.method(#signInWithProvider, null))
+          .on(auth)
+          .thenThrow(Exception('boom'));
 
-        await expectLater(
-          buildRepo(auth, isAndroid: true).signInWithApple(),
-          throwsA(isA<UnknownFailure>()),
-        );
-      },
-    );
+      await expectLater(
+        buildRepo(auth, isAndroid: true).signInWithApple(),
+        throwsA(isA<UnknownFailure>()),
+      );
+    });
   });
 
   group('updateDisplayName', () {
-    test(
-      'Given a signed-in user, When updating, Then the current user displayName changes',
-      () async {
-        final auth = MockFirebaseAuth(
-          signedIn: true,
-          mockUser: MockUser(uid: 'u1', displayName: 'Ada'),
-        );
+    test('Given a signed-in user, When updating, Then the current user displayName changes', () async {
+      final auth = MockFirebaseAuth(
+        signedIn: true,
+        mockUser: MockUser(uid: 'u1', displayName: 'Ada'),
+      );
 
-        await buildRepo(auth).updateDisplayName('Grace');
+      await buildRepo(auth).updateDisplayName('Grace');
 
-        expect(auth.currentUser!.displayName, 'Grace');
-      },
-    );
+      expect(auth.currentUser!.displayName, 'Grace');
+    });
 
-    test(
-      'Given no current user, When updating, Then it completes without throwing',
-      () async {
-        await expectLater(
-          buildRepo(MockFirebaseAuth()).updateDisplayName('Grace'),
-          completes,
-        );
-      },
-    );
+    test('Given no current user, When updating, Then it completes without throwing', () async {
+      await expectLater(
+        buildRepo(MockFirebaseAuth()).updateDisplayName('Grace'),
+        completes,
+      );
+    });
 
-    test(
-      'Given reload fails, When updating, Then it throws Failure.auth with the exception message',
-      () async {
-        // MockUser's equality (and so mock_exceptions' lookup key) includes
-        // displayName, so start with the name being set to keep the key stable.
-        final auth = MockFirebaseAuth(
-          signedIn: true,
-          mockUser: MockUser(uid: 'u1', displayName: 'Grace'),
-        );
-        whenCalling(Invocation.method(#reload, null))
-            .on(auth.currentUser!)
-            .thenThrow(_authError('network-request-failed', 'Offline'));
+    test('Given reload fails, When updating, Then it throws Failure.auth with the exception message', () async {
+      // MockUser's equality (and so mock_exceptions' lookup key) includes
+      // displayName, so start with the name being set to keep the key stable.
+      final auth = MockFirebaseAuth(
+        signedIn: true,
+        mockUser: MockUser(uid: 'u1', displayName: 'Grace'),
+      );
+      whenCalling(Invocation.method(#reload, null))
+          .on(auth.currentUser!)
+          .thenThrow(_authError('network-request-failed', 'Offline'));
 
-        await expectLater(
-          buildRepo(auth).updateDisplayName('Grace'),
-          throwsA(const Failure.auth('Offline')),
-        );
-      },
-    );
+      await expectLater(
+        buildRepo(auth).updateDisplayName('Grace'),
+        throwsA(const Failure.auth('Offline')),
+      );
+    });
   });
 
   group('deleteAuthAccount', () {
@@ -795,33 +681,27 @@ void main() {
       await expectLater(buildRepo(auth).deleteAuthAccount(), completes);
     });
 
-    test(
-      'Given requires-recent-login, When deleting, Then it throws Failure.auth(requires-recent-login)',
-      () async {
-        final auth = MockFirebaseAuth(
-          signedIn: true,
-          mockUser: MockUser(uid: 'u1'),
-        );
-        whenCalling(
-          Invocation.method(#delete, null),
-        ).on(auth.currentUser!).thenThrow(_authError('requires-recent-login'));
+    test('Given requires-recent-login, When deleting, Then it throws Failure.auth(requires-recent-login)', () async {
+      final auth = MockFirebaseAuth(
+        signedIn: true,
+        mockUser: MockUser(uid: 'u1'),
+      );
+      whenCalling(Invocation.method(#delete, null))
+          .on(auth.currentUser!)
+          .thenThrow(_authError('requires-recent-login'));
 
-        await expectLater(
-          buildRepo(auth).deleteAuthAccount(),
-          throwsA(const Failure.auth('requires-recent-login')),
-        );
-      },
-    );
+      await expectLater(
+        buildRepo(auth).deleteAuthAccount(),
+        throwsA(const Failure.auth('requires-recent-login')),
+      );
+    });
 
-    test(
-      'Given no current user, When deleting, Then it throws Failure.auth(No signed-in user)',
-      () async {
-        await expectLater(
-          buildRepo(MockFirebaseAuth()).deleteAuthAccount(),
-          throwsA(const Failure.auth('No signed-in user')),
-        );
-      },
-    );
+    test('Given no current user, When deleting, Then it throws Failure.auth(No signed-in user)', () async {
+      await expectLater(
+        buildRepo(MockFirebaseAuth()).deleteAuthAccount(),
+        throwsA(const Failure.auth('No signed-in user')),
+      );
+    });
   });
 
   group('reauthenticateForDeletion', () {
@@ -830,118 +710,91 @@ void main() {
       mockUser: MockUser(uid: 'u1', providerData: [_FakeUserInfo(providerId)]),
     );
 
-    test(
-      'Given a Google user, When reauthenticating, Then it authenticates with Google',
-      () async {
-        await buildRepo(signedInWith('google.com')).reauthenticateForDeletion();
+    test('Given a Google user, When reauthenticating, Then it authenticates with Google', () async {
+      await buildRepo(signedInWith('google.com')).reauthenticateForDeletion();
 
-        verify(() => googleSignIn.authenticate()).called(1);
-        expect(apple.calls, isEmpty);
-      },
-    );
+      verify(() => googleSignIn.authenticate()).called(1);
+      expect(apple.calls, isEmpty);
+    });
 
-    test(
-      'Given an Apple user, When reauthenticating, Then it fetches an Apple credential',
-      () async {
-        await buildRepo(signedInWith('apple.com')).reauthenticateForDeletion();
+    test('Given an Apple user, When reauthenticating, Then it fetches an Apple credential', () async {
+      await buildRepo(signedInWith('apple.com')).reauthenticateForDeletion();
 
-        expect(apple.calls, hasLength(1));
-        expect(apple.calls.single.nonce, hasLength(64));
-        verifyNever(() => googleSignIn.authenticate());
-      },
-    );
+      expect(apple.calls, hasLength(1));
+      expect(apple.calls.single.nonce, hasLength(64));
+      verifyNever(() => googleSignIn.authenticate());
+    });
 
-    test(
-      'Given an unsupported provider, When reauthenticating, Then it throws Failure.auth(unsupported-provider)',
-      () async {
-        await expectLater(
-          buildRepo(signedInWith('password')).reauthenticateForDeletion(),
-          throwsA(const Failure.auth('unsupported-provider')),
-        );
-      },
-    );
+    test('Given an unsupported provider, When reauthenticating, Then it throws Failure.auth(unsupported-provider)', () async {
+      await expectLater(
+        buildRepo(signedInWith('password')).reauthenticateForDeletion(),
+        throwsA(const Failure.auth('unsupported-provider')),
+      );
+    });
 
-    test(
-      'Given no current user, When reauthenticating, Then it throws Failure.auth(No signed-in user)',
-      () async {
-        await expectLater(
-          buildRepo(MockFirebaseAuth()).reauthenticateForDeletion(),
-          throwsA(const Failure.auth('No signed-in user')),
-        );
-      },
-    );
+    test('Given no current user, When reauthenticating, Then it throws Failure.auth(No signed-in user)', () async {
+      await expectLater(
+        buildRepo(MockFirebaseAuth()).reauthenticateForDeletion(),
+        throwsA(const Failure.auth('No signed-in user')),
+      );
+    });
 
-    test(
-      'Given Firebase rejects the credential, When reauthenticating, Then it throws Failure.auth with that code',
-      () async {
-        final auth = signedInWith('google.com');
-        whenCalling(
-          Invocation.method(#reauthenticateWithCredential, null),
-        ).on(auth.currentUser!).thenThrow(_authError('user-mismatch'));
+    test('Given Firebase rejects the credential, When reauthenticating, Then it throws Failure.auth with that code', () async {
+      final auth = signedInWith('google.com');
+      whenCalling(Invocation.method(#reauthenticateWithCredential, null))
+          .on(auth.currentUser!)
+          .thenThrow(_authError('user-mismatch'));
 
-        await expectLater(
-          buildRepo(auth).reauthenticateForDeletion(),
-          throwsA(const Failure.auth('user-mismatch')),
-        );
-      },
-    );
+      await expectLater(
+        buildRepo(auth).reauthenticateForDeletion(),
+        throwsA(const Failure.auth('user-mismatch')),
+      );
+    });
 
-    test(
-      'Given an unexpected error, When reauthenticating, Then it throws Failure.unknown',
-      () async {
-        when(() => googleSignIn.authenticate()).thenThrow(Exception('boom'));
+    test('Given an unexpected error, When reauthenticating, Then it throws Failure.unknown', () async {
+      when(() => googleSignIn.authenticate()).thenThrow(Exception('boom'));
 
-        await expectLater(
-          buildRepo(signedInWith('google.com')).reauthenticateForDeletion(),
-          throwsA(isA<UnknownFailure>()),
-        );
-      },
-    );
+      await expectLater(
+        buildRepo(signedInWith('google.com')).reauthenticateForDeletion(),
+        throwsA(isA<UnknownFailure>()),
+      );
+    });
   });
 
   group('signOut', () {
-    test(
-      'Given a signed-in user, When signing out, Then it signs out of Firebase and Google and resets analytics',
-      () async {
-        final auth = MockFirebaseAuth(
-          signedIn: true,
-          mockUser: MockUser(uid: 'u1'),
-        );
+    test('Given a signed-in user, When signing out, Then it signs out of Firebase and Google and resets analytics', () async {
+      final auth = MockFirebaseAuth(
+        signedIn: true,
+        mockUser: MockUser(uid: 'u1'),
+      );
 
-        await buildRepo(auth).signOut();
+      await buildRepo(auth).signOut();
 
-        expect(auth.currentUser, isNull);
-        verify(() => googleSignIn.signOut()).called(1);
-        verify(() => analytics.reset()).called(1);
-      },
-    );
+      expect(auth.currentUser, isNull);
+      verify(() => googleSignIn.signOut()).called(1);
+      verify(() => analytics.reset()).called(1);
+    });
 
-    test(
-      'Given Google sign-out throws, When signing out, Then it throws Failure.unknown',
-      () async {
-        when(() => googleSignIn.signOut()).thenThrow(Exception('x'));
+    test('Given Google sign-out throws, When signing out, Then it throws Failure.unknown', () async {
+      when(() => googleSignIn.signOut()).thenThrow(Exception('x'));
 
-        await expectLater(
-          buildRepo(MockFirebaseAuth()).signOut(),
-          throwsA(isA<UnknownFailure>()),
-        );
-      },
-    );
+      await expectLater(
+        buildRepo(MockFirebaseAuth()).signOut(),
+        throwsA(isA<UnknownFailure>()),
+      );
+    });
 
-    test(
-      'Given Firebase sign-out fails, When signing out, Then it throws Failure.auth with the exception message',
-      () async {
-        final auth = MockFirebaseAuth();
-        whenCalling(
-          Invocation.method(#signOut, null),
-        ).on(auth).thenThrow(_authError('internal-error', 'Sign-out broke'));
+    test('Given Firebase sign-out fails, When signing out, Then it throws Failure.auth with the exception message', () async {
+      final auth = MockFirebaseAuth();
+      whenCalling(Invocation.method(#signOut, null))
+          .on(auth)
+          .thenThrow(_authError('internal-error', 'Sign-out broke'));
 
-        await expectLater(
-          buildRepo(auth).signOut(),
-          throwsA(const Failure.auth('Sign-out broke')),
-        );
-        verifyNever(() => analytics.reset());
-      },
-    );
+      await expectLater(
+        buildRepo(auth).signOut(),
+        throwsA(const Failure.auth('Sign-out broke')),
+      );
+      verifyNever(() => analytics.reset());
+    });
   });
 }

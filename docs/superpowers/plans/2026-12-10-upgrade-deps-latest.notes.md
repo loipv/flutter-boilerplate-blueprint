@@ -7,7 +7,9 @@ None. Every direct pub, `functions/` and `firebase_tests/` dependency is on its 
 ## New minimums for generated apps
 
 - Flutter 3.50.2 (Dart 3.14). Existing apps: `fvm use 3.50.2`.
-- `package:flutter/material.dart` is deprecated since Flutter 3.47: imports now use `package:material_ui/material_ui.dart` (and `cupertino_ui`). In existing apps, add `material_ui` (and `cupertino_ui` if used) to `pubspec.yaml`, then run `dart fix --apply`.
+- `package:flutter/material.dart` is deprecated since Flutter 3.47: imports now use `package:material_ui/material_ui.dart`. In existing apps, add `material_ui` (and `cupertino_ui` if you use Cupertino widgets) to `pubspec.yaml`, then run `dart fix --apply`.
+- Dart SDK constraint `^3.14.0`. Dart 3.14 private named parameters (`required this._field`) now satisfy `prefer_initializing_formals`, and the 3.14 formatter style reflows method chains: run `dart fix --apply` and `dart format` once in existing apps.
+- `tool/init.dart` now runs `dart format` on the generated app, so renaming and marker removal leave nothing for the first `make release-preflight` to rewrite.
 - Android: AGP 9.3.1, Kotlin Gradle plugin 2.4.20, Gradle 9.5.0, compileSdk 37 (flutter_local_notifications 23, permission_handler 13). `minSdk` stays at Flutter's default (24): sentry_flutter 10.4+ lowered its floor back from 26 to 24.
 - iOS: Sentry 10 and PostHog 6 ship through Swift Package Manager only; Flutter 3.50 enables SPM by default. posthog_flutter 6 (posthog-ios 4) needs Xcode 26.
 

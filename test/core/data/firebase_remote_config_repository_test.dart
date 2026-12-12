@@ -58,9 +58,8 @@ void main() {
     when(() => sdk.setCustomSignals(any())).thenAnswer((_) async {});
     when(() => sdk.activate()).thenAnswer((_) async => false);
     when(() => sdk.fetchAndActivate()).thenAnswer((_) async => false);
-    when(
-      () => sdk.getValue(any()),
-    ).thenReturn(RemoteConfigValue(null, ValueSource.valueStatic));
+    when(() => sdk.getValue(any()))
+        .thenReturn(RemoteConfigValue(null, ValueSource.valueStatic));
     // END_REMOTE_CONFIG
     repo = FirebaseRemoteConfigRepository(
       // BEGIN_REMOTE_CONFIG
@@ -158,9 +157,8 @@ void main() {
 
     test('Given fetchAndActivate never completes, When initialize is awaited, '
         'Then it still completes', () async {
-      when(
-        () => sdk.fetchAndActivate(),
-      ).thenAnswer((_) => Completer<bool>().future);
+      when(() => sdk.fetchAndActivate())
+          .thenAnswer((_) => Completer<bool>().future);
 
       await expectLater(init(), completes);
     });

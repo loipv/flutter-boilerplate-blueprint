@@ -225,9 +225,8 @@ void main() {
     final container = ProviderContainer(
       overrides: [
         controllerOverride(),
-        adsEnabledProvider(
-          AdFormat.banner,
-        ).overrideWith((ref) => ref.watch(flag)),
+        adsEnabledProvider(AdFormat.banner)
+            .overrideWith((ref) => ref.watch(flag)),
       ],
     );
     addTearDown(container.dispose);
