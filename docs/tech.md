@@ -81,7 +81,7 @@ presentation/→ Widgets only; reads providers, dispatches actions
 
 **No cross-layer imports going upward.** Data never imports from presentation. Domain never imports from data.
 
-**Firebase SDK imports are confined to `data/` layers only.** The only exception is `main_*.dart` (initialization) and `core/router/` (Sentry/PostHog observers).
+**Firebase SDK imports are confined to `data/` layers only.** The only exception is `main.dart` (initialization) and `core/router/` (Sentry/PostHog observers).
 
 <!-- BEGIN_REMOTE_CONFIG -->
 `firebase_remote_config` is confined to `core/data/` and `main.dart`.

@@ -1,3 +1,5 @@
+@AGENTS.md
+
 # CLAUDE.md
 
 > Minimal bootloader for Claude Code. Full rules are in **`AGENTS.md`**.

@@ -204,6 +204,10 @@ Read it left to right: UI in `presentation` talks to controllers in `application
 │       ├── onboarding/
 │       ├── home/
 │       ├── settings/
+│       ├── notifications/      # optional, only if selected
+│       ├── ads/                # optional, only if selected
+│       ├── explore/
+│       ├── profile/
 │       └── user_profile/
 ├── test/
 ├── integration_test/           # app flow on a simulator/emulator + Firebase Emulator
@@ -220,7 +224,9 @@ Read it left to right: UI in `presentation` talks to controllers in `application
 │   ├── ui_ux.md
 │   ├── testing_guide.md
 │   ├── release_guide.md
-│   └── android_signing.md
+│   ├── android_signing.md
+│   ├── localization.md
+│   └── ads_setup.md            # optional, only if selected
 ├── ios/
 │   ├── config/
 │   │   ├── Staging/
@@ -277,6 +283,8 @@ For deeper setup details, use:
 - `docs/testing_guide.md` for test patterns and mock usage
 - `docs/release_guide.md` for iOS and Android release prep
 - `docs/tech.md` for architecture and package conventions
+- `docs/localization.md` for ARB files and adding a language or a key
+- `docs/android_signing.md` for the Android keystore and Play App Signing
 
 ## 15. Project rules
 

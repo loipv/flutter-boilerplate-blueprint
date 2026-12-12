@@ -207,6 +207,8 @@ lib/
     ├── auth/                   # Authentication (anon + Google + Apple)
     ├── onboarding/             # Multi-step FTUX
     ├── home/                   # Home screen (customize per app)
+    ├── explore/                # Explore tab
+    ├── profile/                # Profile tab
     ├── settings/               # Account, linking, theme, notifications, delete
     ├── notifications/          # Optional notification scheduling wrapper
 <!-- BEGIN_ADS -->
@@ -301,3 +303,33 @@ Never expose admin or other users' data to the client.
 3. **No layer-crossing**: presentation never imports from `data/`, domain never imports from `application/`
 4. **Run after every change**: `dart format .` then `make analyze`
 5. **Update `plans/master_plan.md`** when completing tasks (if present)
+
+---
+
+## Documentation
+
+<!-- BEGIN_BLUEPRINT -->
+- `README.md` — blueprint install, scaffold flags and the release-please flow; read before blueprint release or versioning work
+- `CHANGELOG.md` — blueprint change history between tags; read before blueprint release work
+- `docs/superpowers/` — design specs and plans of past work, dated; read before reopening one of them
+<!-- END_BLUEPRINT -->
+- `docs/tech.md` — stack, directory structure, architecture rules, flavors, code generation; read before adding a feature or crossing a layer
+- `docs/ui_ux.md` — fonts, type scale, colors, spacing, icons, haptics, navigation, widget conventions; read before touching presentation
+- `docs/testing_guide.md` — test structure, Mocktail patterns, coverage, rules and integration tests; read before writing a test
+- `docs/localization.md` — ARB files, adding a key or a language, feature key prefixes; read before adding a user-facing string
+- `docs/setup.md` — Firebase projects, config files, env files, platform setup, first run; read before changing platform or env wiring
+- `docs/auth_setup.md` — Google Sign-In, Apple Sign-In, App Check, custom auth domains; read before changing auth
+- `docs/release_guide.md` — local QA, beta distribution, App Store and Play Store submission; read before a release task
+- `docs/android_signing.md` — Android keystore and Play App Signing; read before changing Android signing
+<!-- BEGIN_ADS -->
+- `docs/ads_setup.md` — AdMob IDs, consent, store declarations, release guard; read before touching `features/ads/`
+<!-- END_ADS -->
+- `docs/next_steps.md` — post-scaffold checklist, tabs, AI assistant file, FVM; read when customizing a freshly generated app
+
+## Writing docs
+
+- Docs hold working rules: the rule, its reason, a recipe ("to add an X") and at most one short example. Every line stays true when a feature is added or removed, an internal name changes, a config value changes or a dependency gets a minor upgrade.
+- No values copied from the code and no lists that grow: name the file that holds them.
+- One home per topic; other docs link to it. Only the everyday commands appear in both `README.md` and `AGENTS.md`.
+- A change that alters a rule updates its doc in the same commit.
+- A doc line the code contradicts is fixed, or reported with the reason; never left in place silently.
