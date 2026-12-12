@@ -528,7 +528,7 @@ Short version for updates: **bump version → preflight → build → upload →
 ### Ads (if included)
 
 ```
-[ ] Real production App IDs set (build.gradle.kts, ADMOB_APP_ID in Xcode)
+[ ] Real production App IDs set in .env.production (ADMOB_APP_ID_ANDROID, ADMOB_APP_ID_IOS)
 [ ] Production ad unit IDs set in .env.production (or ADS_ENABLED=false)
 [ ] make check-ads-config passes with no unexpected warnings
 [ ] SKAdNetworkItems in Info.plist refreshed from Google's iOS quick start

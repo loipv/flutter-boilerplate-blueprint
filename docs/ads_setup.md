@@ -187,12 +187,12 @@ App open ads: `AppOpenAdObserver` calls `maybeShowAppOpen()` only on a real retu
 
 ## Release guard
 
-`make check-ads-config` runs automatically before `release-preflight`, `build-prod-ipa` and `build-prod-aab`. It reads the first existing of `.env.production`, `.env`, plus the App IDs in `build.gradle.kts` and `project.pbxproj`. It only reads env files, never your shell environment. With neither `.env.production` nor `.env` present it prints a skip message and exits 0. It also exits 0 at once when `ADS_ENABLED` is not `true`. Otherwise:
+`make check-ads-config` runs automatically before `release-preflight`, `build-prod-ipa` and `build-prod-aab`. It reads the App IDs and ad unit IDs from the first existing of `.env.production`, `.env`. It only reads env files, never your shell environment. With neither `.env.production` nor `.env` present it prints a skip message and exits 0. It also exits 0 at once when `ADS_ENABLED` is not `true`. Otherwise:
 
 | Case                                          | Result                                       |
 | --------------------------------------------- | -------------------------------------------- |
 | A production App ID is Google's sample ID     | fail                                         |
 | A production ad unit ID is a Google test ID   | fail                                         |
-| The production App ID is missing              | fail                                         |
+| A production App ID is blank                  | fail                                         |
 | An ad unit ID is blank                        | warning, that format is off on that platform |
 | All four IDs of one platform are blank        | warning, consider `ADS_ENABLED=false` for this build |

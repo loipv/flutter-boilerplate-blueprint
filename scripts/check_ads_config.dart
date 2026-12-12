@@ -23,6 +23,9 @@ const _unitKeys = {
 
 /// The env file a production build reads: the same first-existing choice as
 /// the Makefile (`.env.production`, then `.env`). Null when neither exists.
+/// The same rule lives in the Makefile `dart_defines`,
+/// `android/app/build.gradle.kts` and the "Set AdMob App ID" phase in
+/// `ios/Runner.xcodeproj/project.pbxproj`.
 String? pickEnvFile(bool Function(String path) exists) {
   for (final path in const ['.env.production', '.env']) {
     if (exists(path)) return path;
@@ -44,69 +47,29 @@ Map<String, String> parseEnv(String text) {
   return env;
 }
 
-/// The `admobAppId` manifest placeholder of the Gradle flavor [flavor], or
-/// null when the flavor block or the placeholder is missing.
-String? gradleAppId(String gradle, String flavor) {
-  final start = gradle.indexOf('create("$flavor")');
-  if (start < 0) return null;
-  final next = gradle.indexOf('create("', start + 1);
-  final block = gradle.substring(start, next < 0 ? gradle.length : next);
-  final match = RegExp(r'manifestPlaceholders\["admobAppId"\]\s*=\s*"([^"]*)"')
-      .firstMatch(block);
-  return match?.group(1);
-}
-
-/// The `ADMOB_APP_ID` values of the XCBuildConfiguration blocks whose name
-/// ends with `-production`.
-List<String> pbxprojProductionAppIds(String pbxproj) {
-  final ids = <String>[];
-  final blocks = pbxproj.split('isa = XCBuildConfiguration;').skip(1);
-  for (final block in blocks) {
-    // A block ends at its closing `};` line; ignore what follows it.
-    final end = RegExp(r'^\t\t\};', multiLine: true).firstMatch(block);
-    final body = end == null ? block : block.substring(0, end.start);
-    final name = RegExp(
-      r'^\t\t\tname = "?([^";\n]+)"?;',
-      multiLine: true,
-    ).firstMatch(body)?.group(1);
-    if (name == null || !name.endsWith('-production')) continue;
-    final id = RegExp(r'ADMOB_APP_ID = "?([^";\n]+)"?;').firstMatch(body);
-    if (id != null) ids.add(id.group(1)!);
-  }
-  return ids;
-}
+const _appIdKeys = {
+  'Android': 'ADMOB_APP_ID_ANDROID',
+  'iOS': 'ADMOB_APP_ID_IOS',
+};
 
 /// Checks the production AdMob configuration. Does nothing unless
 /// `ADS_ENABLED` is `true`.
-List<Finding> checkAdsConfig({
-  required Map<String, String> env,
-  required String? androidAppId,
-  required List<String> iosAppIds,
-}) {
+List<Finding> checkAdsConfig({required Map<String, String> env}) {
   if (env['ADS_ENABLED'] != 'true') return const [];
   final findings = <Finding>[];
   void error(String m) => findings.add((severity: Severity.error, message: m));
   void warn(String m) => findings.add((severity: Severity.warning, message: m));
 
-  if (androidAppId == null) {
-    error('No production Android AdMob App ID found in build.gradle.kts.');
-  } else if (androidAppId.startsWith(_googleSamplePrefix)) {
-    error(
-      "Android production App ID is Google's sample ID ($androidAppId). "
-      'Set your own in android/app/build.gradle.kts.',
-    );
-  }
-  final uniqueIosIds = iosAppIds.toSet();
-  if (uniqueIosIds.isEmpty) {
-    error('No production iOS AdMob App ID found in project.pbxproj.');
-  }
-  for (final id in uniqueIosIds) {
-    if (id.startsWith(_googleSamplePrefix)) {
+  for (final entry in _appIdKeys.entries) {
+    final key = entry.value;
+    final id = env[key] ?? '';
+    if (id.isEmpty) {
       error(
-        "iOS production App ID is Google's sample ID ($id). "
-        'Set ADMOB_APP_ID in the production build configurations of '
-        'ios/Runner.xcodeproj/project.pbxproj.',
+        '$key is blank in the env file; the ${entry.key} production build '
+        "would ship Google's sample App ID.",
       );
+    } else if (id.startsWith(_googleSamplePrefix)) {
+      error("$key is Google's sample App ID ($id).");
     }
   }
 
@@ -138,26 +101,13 @@ void main() {
     stdout.writeln('No .env.production or .env found; skipping ads check.');
     return;
   }
-  final gradleFile = File('android/app/build.gradle.kts');
-  final pbxFile = File('ios/Runner.xcodeproj/project.pbxproj');
-  if (!gradleFile.existsSync() || !pbxFile.existsSync()) {
-    stderr.writeln(
-      'Run this from the project root: android/app/build.gradle.kts or '
-      'ios/Runner.xcodeproj/project.pbxproj not found.',
-    );
-    exit(1);
-  }
   final env = parseEnv(File(envPath).readAsStringSync());
   if (env['ADS_ENABLED'] != 'true') {
     stdout.writeln('ADS_ENABLED is not true in $envPath; skipping ads check.');
     return;
   }
   stdout.writeln('Checking AdMob config from $envPath');
-  final findings = checkAdsConfig(
-    env: env,
-    androidAppId: gradleAppId(gradleFile.readAsStringSync(), 'production'),
-    iosAppIds: pbxprojProductionAppIds(pbxFile.readAsStringSync()),
-  );
+  final findings = checkAdsConfig(env: env);
   for (final f in findings) {
     final label = f.severity == Severity.error ? 'ERROR' : 'WARNING';
     stdout.writeln('$label: ${f.message}');
