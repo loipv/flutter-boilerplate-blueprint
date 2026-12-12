@@ -90,6 +90,28 @@ void main() {
       expect(f.single.message, contains('ADMOB_APP_ID_IOS'));
     });
 
+    test('Given an ad unit ID pasted as the iOS App ID, When checked, Then '
+        'an error naming ADMOB_APP_ID_IOS', () {
+      final f = _errors(
+        _check(
+          _liveEnv({
+            'ADMOB_APP_ID_IOS': 'ca-app-pub-1111111111111111/3333333333',
+          }),
+        ),
+      ).toList();
+      expect(f, hasLength(1));
+      expect(f.single.message, contains('ADMOB_APP_ID_IOS'));
+    });
+
+    test('Given an Android App ID with an inline comment, When checked, Then '
+        'an error naming ADMOB_APP_ID_ANDROID', () {
+      final f = _errors(
+        _check(_liveEnv({'ADMOB_APP_ID_ANDROID': '$_liveAndroid # prod'})),
+      ).toList();
+      expect(f, hasLength(1));
+      expect(f.single.message, contains('ADMOB_APP_ID_ANDROID'));
+    });
+
     test('Given a test interstitial unit ID, When checked, Then an error '
         'naming the variable', () {
       final f = _errors(

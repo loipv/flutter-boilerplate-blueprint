@@ -47,6 +47,8 @@ Map<String, String> parseEnv(String text) {
   return env;
 }
 
+final _appIdPattern = RegExp(r'^ca-app-pub-\d{16}~\d{10}$');
+
 const _appIdKeys = {
   'Android': 'ADMOB_APP_ID_ANDROID',
   'iOS': 'ADMOB_APP_ID_IOS',
@@ -70,6 +72,11 @@ List<Finding> checkAdsConfig({required Map<String, String> env}) {
       );
     } else if (id.startsWith(_googleSamplePrefix)) {
       error("$key is Google's sample App ID ($id).");
+    } else if (!_appIdPattern.hasMatch(id)) {
+      error(
+        '$key is not an App ID ($id); expected ca-app-pub-<16 digits>~<10 '
+        'digits>. An ad unit ID has a / instead of the ~.',
+      );
     }
   }
 

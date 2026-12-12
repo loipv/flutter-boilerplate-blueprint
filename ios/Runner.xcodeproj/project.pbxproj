@@ -334,6 +334,7 @@
 			inputFileListPaths = (
 			);
 			inputPaths = (
+				"${TARGET_BUILD_DIR}/${INFOPLIST_PATH}",
 			);
 			name = "Set AdMob App ID";
 			outputFileListPaths = (
@@ -342,7 +343,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "# Writes ADMOB_APP_ID_IOS into the built Info.plist. Env file: .env.<flavor>,\n# else .env (the first that exists; no fallthrough). Blank keeps Google's\n# sample App ID from Info.plist. The same file rule lives in the Makefile\n# `dart_defines`, android/app/build.gradle.kts and scripts/check_ads_config.dart.\nif [[ \"${CONFIGURATION}\" == *\"staging\"* ]]; then\n  FLAVOR=staging\nelse\n  FLAVOR=production\nfi\n\nENV_FILE=\"${SRCROOT}/../.env.${FLAVOR}\"\nif [[ ! -f \"${ENV_FILE}\" ]]; then\n  ENV_FILE=\"${SRCROOT}/../.env\"\nfi\nif [[ ! -f \"${ENV_FILE}\" ]]; then\n  exit 0\nfi\n\nADMOB_APP_ID=$(grep -E '^[[:space:]]*ADMOB_APP_ID_IOS[[:space:]]*=' \"${ENV_FILE}\" | tail -n 1 | cut -d= -f2- | tr -d ' \\t\\r')\nif [[ -n \"${ADMOB_APP_ID}\" ]]; then\n  /usr/libexec/PlistBuddy -c \"Set :GADApplicationIdentifier ${ADMOB_APP_ID}\" \"${BUILT_PRODUCTS_DIR}/${PRODUCT_NAME}.app/Info.plist\"\nfi\n";
+			shellScript = "# Writes ADMOB_APP_ID_IOS into the built Info.plist. Env file: .env.<flavor>,\n# else .env (the first that exists; no fallthrough). Blank keeps Google's\n# sample App ID from Info.plist. The same file rule lives in the Makefile\n# `dart_defines`, android/app/build.gradle.kts and scripts/check_ads_config.dart.\nif [[ \"${CONFIGURATION}\" == *\"staging\"* ]]; then\n  FLAVOR=staging\nelse\n  FLAVOR=production\nfi\n\nENV_FILE=\"${SRCROOT}/../.env.${FLAVOR}\"\nif [[ ! -f \"${ENV_FILE}\" ]]; then\n  ENV_FILE=\"${SRCROOT}/../.env\"\nfi\nif [[ ! -f \"${ENV_FILE}\" ]]; then\n  exit 0\nfi\n\nADMOB_APP_ID=$(grep -E '^[[:space:]]*ADMOB_APP_ID_IOS[[:space:]]*=' \"${ENV_FILE}\" | tail -n 1 | cut -d= -f2- | tr -d ' \\t\\r')\nif [[ -n \"${ADMOB_APP_ID}\" ]]; then\n  /usr/libexec/PlistBuddy -c \"Set :GADApplicationIdentifier ${ADMOB_APP_ID}\" \"${TARGET_BUILD_DIR}/${INFOPLIST_PATH}\"\nfi\n";
 		};
 		3B06AD1E1E4923F5004D2608 /* Thin Binary */ = {
 			isa = PBXShellScriptBuildPhase;

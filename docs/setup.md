@@ -174,7 +174,7 @@ UPLOAD_KEY_PASSWORD=
 <!-- END_REMOTE_CONFIG -->
 
 <!-- BEGIN_ADS -->
-`ADS_ENABLED=false` turns ads off for a flavor. The `ADMOB_*` values are production ad unit IDs; every other build uses Google's test IDs, and a blank value turns that format off. `ADS_DEBUG_GEOGRAPHY=eea` tests the consent form outside production release builds. App IDs are native config, not env values. See `docs/ads_setup.md`.
+`ADS_ENABLED=false` turns ads off for a flavor. `ADMOB_APP_ID_ANDROID` and `ADMOB_APP_ID_IOS` are the App IDs the native build of each flavor reads; a blank value means Google's sample App ID. The other `ADMOB_*` values are production ad unit IDs; every other build uses Google's test IDs, and a blank value turns that format off. `ADS_DEBUG_GEOGRAPHY=eea` tests the consent form outside production release builds. See `docs/ads_setup.md`.
 <!-- END_ADS -->
 
 `APP_CHECK_DEBUG_TOKEN_*` is useful for local device runs. The production flavor uses the same debug-token path only in debug mode, so you can test production builds locally without weakening release builds.

@@ -12,6 +12,11 @@ HOST = $(or $(EMULATOR_HOST),$(if $(filter emulator-%,$(DEVICE)),10.0.2.2,localh
 # Accepts a space-separated list of candidate files; first existing wins.
 # Comments (#) and blank lines are ignored.
 # Usage: $(call dart_defines,.env.staging .env)
+# BEGIN_ADS
+# The same first-existing rule reads the AdMob App IDs in
+# android/app/build.gradle.kts, the "Set AdMob App ID" phase in
+# ios/Runner.xcodeproj/project.pbxproj and scripts/check_ads_config.dart.
+# END_ADS
 dart_defines = $$(for f in $(1); do if [ -f "$$f" ]; then grep -E '^[A-Za-z_][A-Za-z0-9_]*=' "$$f" | sed 's/^/--dart-define=/' | tr '\n' ' '; break; fi; done)
 
 .DEFAULT_GOAL := help
