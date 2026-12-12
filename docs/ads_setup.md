@@ -17,9 +17,16 @@ Until you finish this guide, the app serves Google's test ads only. `make check-
 
 ## App IDs
 
-An App ID looks like `ca-app-pub-1234567890123456~1234567890`. It is not secret and lives in native config, not in `.env`.
+An App ID looks like `ca-app-pub-1234567890123456~1234567890`. Set it in the env file of each flavor, next to the ad unit IDs:
 
-**Android.** Set `manifestPlaceholders["admobAppId"]` for each flavor in `android/app/build.gradle.kts`. It feeds the `com.google.android.gms.ads.APPLICATION_ID` meta-data in `AndroidManifest.xml`.
+```bash
+ADMOB_APP_ID_ANDROID=ca-app-pub-...~...
+ADMOB_APP_ID_IOS=ca-app-pub-...~...
+```
+
+The native build reads `.env.<flavor>`, or `.env` when that file does not exist, so changing an App ID is an env edit and a rebuild. A blank or missing value means Google's sample App ID. Staging can stay blank.
+
+**Android.** `android/app/build.gradle.kts` reads `ADMOB_APP_ID_ANDROID` for each flavor into the `admobAppId` manifest placeholder. It feeds the `com.google.android.gms.ads.APPLICATION_ID` meta-data in `AndroidManifest.xml`.
 
 **iOS.** Set the build setting `ADMOB_APP_ID` per configuration: Xcode, Runner target, Build Settings, User-Defined. Set it on all nine Runner configurations (Debug, Profile, Release for each of the three flavors). The release guard checks only the three `-production` ones. `Info.plist` reads it through `GADApplicationIdentifier = $(ADMOB_APP_ID)`.
 

@@ -7,6 +7,28 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// BEGIN_ADS
+// The AdMob App ID of [flavor]: ADMOB_APP_ID_ANDROID from .env.<flavor>, else
+// .env (the first file that exists; no fallthrough), else Google's sample ID.
+// The same file rule lives in the Makefile `dart_defines`, the "Set AdMob App
+// ID" phase in ios/Runner.xcodeproj/project.pbxproj and
+// scripts/check_ads_config.dart.
+fun admobAppId(flavor: String): String {
+    val sampleId = "ca-app-pub-3940256099942544~3347511713"
+    val text = listOf("../.env.$flavor", "../.env")
+        .map { providers.fileContents(rootProject.layout.projectDirectory.file(it)).asText }
+        .firstOrNull { it.isPresent }
+        ?.get() ?: return sampleId
+    val value = text.lineSequence()
+        .map { it.trim() }
+        .filter { it.isNotEmpty() && !it.startsWith("#") && it.indexOf('=') > 0 }
+        .map { it.substringBefore('=').trim() to it.substringAfter('=').trim() }
+        .lastOrNull { it.first == "ADMOB_APP_ID_ANDROID" }
+        ?.second
+    return if (value.isNullOrEmpty()) sampleId else value
+}
+// END_ADS
+
 android {
     namespace = "com.example.blueprint_app"
     // flutter_local_notifications 23 and permission_handler 13 need API 37.
@@ -32,14 +54,14 @@ android {
             applicationIdSuffix = ".staging"
             resValue("string", "app_name", "[S] Blueprint App")
             // BEGIN_ADS
-            manifestPlaceholders["admobAppId"] = "ca-app-pub-3940256099942544~3347511713"
+            manifestPlaceholders["admobAppId"] = admobAppId("staging")
             // END_ADS
         }
         create("production") {
             dimension = "env"
             resValue("string", "app_name", "Blueprint App")
             // BEGIN_ADS
-            manifestPlaceholders["admobAppId"] = "ca-app-pub-3940256099942544~3347511713"
+            manifestPlaceholders["admobAppId"] = admobAppId("production")
             // END_ADS
         }
     }
