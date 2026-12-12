@@ -31,7 +31,7 @@ bundle_id=$(printf '%s\n' "$bundle_ids" | grep '\.staging$' | head -n 1 || true)
 
 # The Firebase SDKs reject a malformed key at startup: 39 url-safe
 # characters starting with "A". The emulators never check it.
-api_key=AIzaSy-demo-emulator-only-placeholder00
+api_key=ADemoEmulatorOnlyPlaceholderKey00000000
 
 # True when the file is missing or is a stub this script wrote earlier: its
 # project id is exactly demo-test (a real project may contain that string).
