@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Writes placeholder staging Firebase config files so the staging flavor
 # builds for `make test-integration`, which talks only to the local emulator
-# (project demo-test). An existing file is never overwritten, so a real
-# flutterfire config always wins. Both paths are gitignored.
+# (project demo-test). An existing file is only rewritten when it is itself a
+# stub (it names demo-test), so a real flutterfire config always wins. Both
+# paths are gitignored.
 #
 # Usage (from anywhere): scripts/integration_stubs.sh
 set -euo pipefail
@@ -28,7 +29,14 @@ bundle_id=$(printf '%s\n' "$bundle_ids" | grep '\.staging$' | head -n 1 || true)
 [ -n "$bundle_id" ] || bundle_id=$(printf '%s\n' "$bundle_ids" | head -n 1)
 [ -n "$bundle_id" ] || { echo "No PRODUCT_BUNDLE_IDENTIFIER in $pbxproj" >&2; exit 1; }
 
-if [ ! -e "$android_json" ]; then
+# The Firebase SDKs reject a malformed key at startup: 39 url-safe
+# characters starting with "A". The emulators never check it.
+api_key=AIzaSy-demo-emulator-only-placeholder00
+
+# True when the file is missing or is a stub this script wrote earlier.
+needs_stub() { [ ! -e "$1" ] || grep -q 'demo-test' "$1"; }
+
+if needs_stub "$android_json"; then
   mkdir -p "$(dirname "$android_json")"
   cat > "$android_json" <<EOF
 {
@@ -48,7 +56,7 @@ if [ ! -e "$android_json" ]; then
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "demo"
+          "current_key": "$api_key"
         }
       ],
       "services": {
@@ -64,7 +72,7 @@ EOF
   echo "Wrote stub $android_json (package $package_name)"
 fi
 
-if [ ! -e "$ios_plist" ]; then
+if needs_stub "$ios_plist"; then
   mkdir -p "$(dirname "$ios_plist")"
   # CLIENT_ID and REVERSED_CLIENT_ID are read by the "Copy
   # GoogleService-Info.plist" build phase.
@@ -74,7 +82,7 @@ if [ ! -e "$ios_plist" ]; then
 <plist version="1.0">
 <dict>
 	<key>API_KEY</key>
-	<string>demo</string>
+	<string>$api_key</string>
 	<key>GCM_SENDER_ID</key>
 	<string>1</string>
 	<key>PROJECT_ID</key>

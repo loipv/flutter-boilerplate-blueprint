@@ -24,7 +24,12 @@ None. Every direct pub, `functions/` and `firebase_tests/` dependency is on its 
 - `android/gradle.properties`: `android.newDsl=false`, `android.builtInKotlin=false` (Flutter 3.50 template flags).
 - `android/app/build.gradle.kts`: drop `kotlin-android` plugin and `kotlinOptions` for `kotlin { compilerOptions { jvmTarget = JVM_17 } }`; `buildFeatures { resValues = true }` (AGP 9 turns it off; flavors set `app_name` with it); `compileSdk = maxOf(flutter.compileSdkVersion, 37)`; `minSdk = maxOf(flutter.minSdkVersion, 26)` inside `BEGIN_SENTRY`.
 - Verified: `fvm flutter build apk --flavor staging --debug` builds.
+- iOS: Flutter 3.50 moved every iOS plugin to Swift Package Manager. `ios/Runner.xcodeproj/project.pbxproj` gains `FlutterGeneratedPluginSwiftPackage`; `pod install` drops the now-empty `[CP] Embed Pods Frameworks` / `[CP] Copy Pods Resources` phases. The `staging`, `production` and `Runner` schemes gain the "Run Prepare Flutter Framework Script" pre-action.
+- The Podfile stays (flavor configuration mapping); Flutter prints a note that it could be removed. Removing CocoaPods entirely is left for a follow-up.
+- Verified: `fvm flutter build ios --flavor staging --debug --no-codesign` builds.
 
 ## Integration flow
 
-(filled in by Task 5)
+`make test-integration` on an iOS 27.2 simulator (iPhone 16 Pro Max): 3/3 pass.
+
+Firebase iOS SDK 13 aborts at startup on a malformed API key (it must be 39 url-safe characters starting with `A`). The placeholder key `demo` in `scripts/integration_stubs.sh` and `integration_test/helpers/emulator_harness.dart` crashed the app before any test ran. Both now use `AIzaSy-demo-emulator-only-placeholder00`, and the stub script rewrites an earlier stub (one naming `demo-test`), so machines with the old stub pick up the new key. The Android emulator flow runs in CI (`integration.yml`, manual).

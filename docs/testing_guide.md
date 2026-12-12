@@ -373,7 +373,7 @@ Every v2 function (`onCall`, `onDocumentCreated`, ...) exposes its handler as `.
 ### Requirements
 
 - Everything `make test-firebase` needs: Node 22, Java 21+ and the Firebase CLI.
-- Xcode and CocoaPods for iOS, or the Android SDK for Android.
+- Xcode for iOS, or the Android SDK for Android.
 - A booted iOS simulator or Android emulator. A physical device cannot reach the emulators at `localhost` / `10.0.2.2`.
 
 No simulator yet? Create and boot one:
@@ -410,11 +410,11 @@ The device reaches the emulators through `--dart-define=EMULATOR_HOST`:
 - Any other device id (an iOS simulator) gets `localhost`, which the simulator shares with the host.
 - Set `EMULATOR_HOST` to override either.
 
-The first iOS build runs `pod install` and can fail with `CocoaPods could not find compatible versions for pod "Firebase/..."` and "specs repository is too out-of-date". Run `pod repo update` once, then run the target again. An iOS build also writes `ios/Podfile.lock`.
+The first iOS build fetches the plugins' Swift packages (the Firebase iOS SDK is the largest), which takes several minutes. An iOS build also writes `ios/Podfile.lock`.
 
 ### Stub Config Files
 
-The staging flavor does not build without its native Firebase config: the Android Google Services plugin needs `android/app/src/staging/google-services.json`, and the iOS build phase copies `ios/config/Staging/GoogleService-Info.plist`. `scripts/integration_stubs.sh` writes a placeholder for each one, pointing at `demo-test` with the staging package / bundle id, **only when the file is missing**. A real `flutterfire configure` output is never overwritten. Both files are gitignored, so a stub is never committed. When you set up the real staging project, replace any stub with the real file (or delete the stub first).
+The staging flavor does not build without its native Firebase config: the Android Google Services plugin needs `android/app/src/staging/google-services.json`, and the iOS build phase copies `ios/config/Staging/GoogleService-Info.plist`. `scripts/integration_stubs.sh` writes a placeholder for each one, pointing at `demo-test` with the staging package / bundle id and a well-formed placeholder API key (the Firebase SDKs refuse to start on a malformed one). It writes a file **only when it is missing or is an earlier stub** (it names `demo-test`). A real `flutterfire configure` output is never overwritten. Both files are gitignored, so a stub is never committed. When you set up the real staging project, replace any stub with the real file (or delete the stub first).
 
 ### Why a Secondary Firebase App
 

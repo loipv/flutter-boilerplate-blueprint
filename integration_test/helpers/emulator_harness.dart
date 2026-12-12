@@ -42,7 +42,9 @@ Future<FirebaseApp> setUpEmulators() async {
   final app = await Firebase.initializeApp(
     name: _appName,
     options: FirebaseOptions(
-      apiKey: 'demo',
+      // The iOS SDK aborts on a key that is not 39 url-safe characters
+      // starting with `A`; the emulator never checks it.
+      apiKey: 'AIzaSy-demo-emulator-only-placeholder00',
       // The iOS SDK aborts on an app id whose platform segment is not `ios`.
       appId: Platform.isIOS ? '1:1:ios:1' : '1:1:android:1',
       messagingSenderId: '1',
