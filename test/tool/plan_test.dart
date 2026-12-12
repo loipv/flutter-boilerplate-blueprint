@@ -5,24 +5,28 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../tool/src/plan.dart';
 
 void main() {
-  group('dropAdmobAppId', () {
-    test('Given ADMOB_APP_ID lines in several configurations, When dropped, '
-        'Then only those lines are removed', () {
+  group('dropAdmobPhase', () {
+    test('Given the AdMob phase and its buildPhases entry, When dropped, '
+        'Then both go and the rest stays', () {
       const input =
-          '\t\t\t\tINFOPLIST_FILE = Runner/Info.plist;\n'
-          '\t\t\t\tADMOB_APP_ID = "ca-app-pub-1~2";\n'
-          '\t\t\t\tPRODUCT_NAME = Runner;\n'
-          '\t\t\t\tADMOB_APP_ID = "ca-app-pub-3~4";\n';
+          '\t\t\t\t025FBB752F4BF4CD00C4ECE1 /* Copy GoogleService-Info.plist */,\n'
+          '\t\t\t\tA0D31F0E2F5C4B7A00ADB0B1 /* Set AdMob App ID */,\n'
+          '\t\t\t\t9705A1C41CF9048500538489 /* Embed Frameworks */,\n'
+          '\t\tA0D31F0E2F5C4B7A00ADB0B1 /* Set AdMob App ID */ = {\n'
+          '\t\t\tisa = PBXShellScriptBuildPhase;\n'
+          '\t\t\tshellScript = "x\\ny\\n";\n'
+          '\t\t};\n'
+          '\t\t3B06AD1E1E4923F5004D2608 /* Thin Binary */ = {\n';
       expect(
-        dropAdmobAppId(input),
-        '\t\t\t\tINFOPLIST_FILE = Runner/Info.plist;\n'
-        '\t\t\t\tPRODUCT_NAME = Runner;\n',
+        dropAdmobPhase(input),
+        '\t\t\t\t025FBB752F4BF4CD00C4ECE1 /* Copy GoogleService-Info.plist */,\n'
+        '\t\t\t\t9705A1C41CF9048500538489 /* Embed Frameworks */,\n'
+        '\t\t3B06AD1E1E4923F5004D2608 /* Thin Binary */ = {\n',
       );
     });
 
-    test('Given no ADMOB_APP_ID line, When dropped, '
-        'Then text is unchanged', () {
-      expect(dropAdmobAppId('a = b;\n'), 'a = b;\n');
+    test('Given no AdMob phase, When dropped, Then text is unchanged', () {
+      expect(dropAdmobPhase('a = b;\n'), 'a = b;\n');
     });
   });
 

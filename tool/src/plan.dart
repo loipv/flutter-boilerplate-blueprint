@@ -132,7 +132,7 @@ class InitPlan {
         }
       }
       if (path == pbxprojPath && disabled.contains(Feature.ads)) {
-        text = dropAdmobAppId(text);
+        text = dropAdmobPhase(text);
       }
 
       if (path == _appReadme) {
@@ -207,12 +207,28 @@ List<String> scanLeftovers(InitOptions options) {
   return hits;
 }
 
-/// Removes the `ADMOB_APP_ID = ...;` build-setting lines from the pbxproj
-/// [text]. The pbxproj cannot hold markers because Xcode rewrites it.
-String dropAdmobAppId(String text) => text.replaceAll(
-  RegExp(r'^[ \t]*ADMOB_APP_ID = .*;[ \t]*\r?\n', multiLine: true),
-  '',
-);
+/// The fixed pbxproj object ID of the "Set AdMob App ID" build phase.
+const _admobPhaseId = 'A0D31F0E2F5C4B7A00ADB0B1';
+
+/// Removes the "Set AdMob App ID" build phase from the pbxproj [text]: its
+/// entry in the target's `buildPhases` list and its object block. The
+/// pbxproj cannot hold markers because Xcode rewrites it.
+String dropAdmobPhase(String text) => text
+    .replaceAll(
+      RegExp(
+        '^[ \\t]*$_admobPhaseId /\\* Set AdMob App ID \\*/,[ \\t]*\\r?\\n',
+        multiLine: true,
+      ),
+      '',
+    )
+    .replaceAll(
+      RegExp(
+        '^\\t\\t$_admobPhaseId /\\* Set AdMob App ID \\*/ = \\{.*?^\\t\\t\\};[ \\t]*\\r?\\n',
+        multiLine: true,
+        dotAll: true,
+      ),
+      '',
+    );
 
 /// Removes the `functions` key and `emulators.functions` from the
 /// `firebase.json` [text]. Throws [InitFailure] when it is not a JSON object.

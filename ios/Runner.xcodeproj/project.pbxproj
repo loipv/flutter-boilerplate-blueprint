@@ -226,6 +226,7 @@
 				97C146EB1CF9000F007C117D /* Frameworks */,
 				97C146EC1CF9000F007C117D /* Resources */,
 				025FBB752F4BF4CD00C4ECE1 /* Copy GoogleService-Info.plist */,
+				A0D31F0E2F5C4B7A00ADB0B1 /* Set AdMob App ID */,
 				9705A1C41CF9048500538489 /* Embed Frameworks */,
 				3B06AD1E1E4923F5004D2608 /* Thin Binary */,
 			);
@@ -323,6 +324,25 @@
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
 			shellScript = "if [[ \"${CONFIGURATION}\" == *\"staging\"* ]]; then\n  GOOGLE_SERVICE_INFO=\"${SRCROOT}/config/Staging/GoogleService-Info.plist\"\nelse\n  GOOGLE_SERVICE_INFO=\"${SRCROOT}/config/Production/GoogleService-Info.plist\"\nfi\n\nif [[ ! -f \"${GOOGLE_SERVICE_INFO}\" ]]; then\n  echo \"error: Missing ${GOOGLE_SERVICE_INFO}. Run flutterfire configure and copy the file into ios/config/.\" >&2\n  exit 1\nfi\n\nAPP_DIR=\"${BUILT_PRODUCTS_DIR}/${PRODUCT_NAME}.app\"\nAPP_PLIST=\"${APP_DIR}/Info.plist\"\ncp \"${GOOGLE_SERVICE_INFO}\" \"${APP_DIR}/GoogleService-Info.plist\"\n\nGOOGLE_CLIENT_ID=$(/usr/libexec/PlistBuddy -c \"Print :CLIENT_ID\" \"${GOOGLE_SERVICE_INFO}\")\nGOOGLE_REVERSED_CLIENT_ID=$(/usr/libexec/PlistBuddy -c \"Print :REVERSED_CLIENT_ID\" \"${GOOGLE_SERVICE_INFO}\")\n/usr/libexec/PlistBuddy -c \"Set :GIDClientID ${GOOGLE_CLIENT_ID}\" \"${APP_PLIST}\"\n/usr/libexec/PlistBuddy -c \"Set :CFBundleURLTypes:0:CFBundleURLSchemes:0 ${GOOGLE_REVERSED_CLIENT_ID}\" \"${APP_PLIST}\"\n";
+		};
+		A0D31F0E2F5C4B7A00ADB0B1 /* Set AdMob App ID */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Set AdMob App ID";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "# Writes ADMOB_APP_ID_IOS into the built Info.plist. Env file: .env.<flavor>,\n# else .env (the first that exists; no fallthrough). Blank keeps Google's\n# sample App ID from Info.plist. The same file rule lives in the Makefile\n# `dart_defines`, android/app/build.gradle.kts and scripts/check_ads_config.dart.\nif [[ \"${CONFIGURATION}\" == *\"staging\"* ]]; then\n  FLAVOR=staging\nelse\n  FLAVOR=production\nfi\n\nENV_FILE=\"${SRCROOT}/../.env.${FLAVOR}\"\nif [[ ! -f \"${ENV_FILE}\" ]]; then\n  ENV_FILE=\"${SRCROOT}/../.env\"\nfi\nif [[ ! -f \"${ENV_FILE}\" ]]; then\n  exit 0\nfi\n\nADMOB_APP_ID=$(grep -E '^[[:space:]]*ADMOB_APP_ID_IOS[[:space:]]*=' \"${ENV_FILE}\" | tail -n 1 | cut -d= -f2- | tr -d ' \\t\\r')\nif [[ -n \"${ADMOB_APP_ID}\" ]]; then\n  /usr/libexec/PlistBuddy -c \"Set :GADApplicationIdentifier ${ADMOB_APP_ID}\" \"${BUILT_PRODUCTS_DIR}/${PRODUCT_NAME}.app/Info.plist\"\nfi\n";
 		};
 		3B06AD1E1E4923F5004D2608 /* Thin Binary */ = {
 			isa = PBXShellScriptBuildPhase;
@@ -512,7 +532,6 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 9740EEB21CF90195004384FC /* Debug.xcconfig */;
 			buildSettings = {
-				ADMOB_APP_ID = "ca-app-pub-3940256099942544~1458002511";
 				APP_DISPLAY_NAME = "[S] Blueprint App";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
@@ -614,7 +633,6 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 7AFA3C8E1D35360C0083082E /* Release.xcconfig */;
 			buildSettings = {
-				ADMOB_APP_ID = "ca-app-pub-3940256099942544~1458002511";
 				APP_DISPLAY_NAME = "[S] Blueprint App";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
@@ -712,7 +730,6 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 7AFA3C8E1D35360C0083082E /* Release.xcconfig */;
 			buildSettings = {
-				ADMOB_APP_ID = "ca-app-pub-3940256099942544~1458002511";
 				APP_DISPLAY_NAME = "[S] Blueprint App";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
@@ -815,7 +832,6 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 9740EEB21CF90195004384FC /* Debug.xcconfig */;
 			buildSettings = {
-				ADMOB_APP_ID = "ca-app-pub-3940256099942544~1458002511";
 				APP_DISPLAY_NAME = "Blueprint App";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
@@ -917,7 +933,6 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 7AFA3C8E1D35360C0083082E /* Release.xcconfig */;
 			buildSettings = {
-				ADMOB_APP_ID = "ca-app-pub-3940256099942544~1458002511";
 				APP_DISPLAY_NAME = "Blueprint App";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
@@ -1015,7 +1030,6 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 7AFA3C8E1D35360C0083082E /* Release.xcconfig */;
 			buildSettings = {
-				ADMOB_APP_ID = "ca-app-pub-3940256099942544~1458002511";
 				APP_DISPLAY_NAME = "Blueprint App";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
@@ -1113,7 +1127,6 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 7AFA3C8E1D35360C0083082E /* Release.xcconfig */;
 			buildSettings = {
-				ADMOB_APP_ID = "ca-app-pub-3940256099942544~1458002511";
 				APP_DISPLAY_NAME = "Blueprint App";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
@@ -1306,7 +1319,6 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 9740EEB21CF90195004384FC /* Debug.xcconfig */;
 			buildSettings = {
-				ADMOB_APP_ID = "ca-app-pub-3940256099942544~1458002511";
 				APP_DISPLAY_NAME = "Blueprint App";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
@@ -1334,7 +1346,6 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 7AFA3C8E1D35360C0083082E /* Release.xcconfig */;
 			buildSettings = {
-				ADMOB_APP_ID = "ca-app-pub-3940256099942544~1458002511";
 				APP_DISPLAY_NAME = "Blueprint App";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
