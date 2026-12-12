@@ -7,11 +7,9 @@ import 'package:blueprint_app/l10n/generated/app_localizations.dart';
 class TimezoneLifecycleObserver extends WidgetsBindingObserver {
   TimezoneLifecycleObserver({
     required NotificationService notificationService,
-    required Future<SharedPreferences> Function() getPrefs,
-    required AppLocalizations Function() getL10n,
-  }) : _service = notificationService,
-       _getPrefs = getPrefs,
-       _getL10n = getL10n;
+    required this._getPrefs,
+    required this._getL10n,
+  }) : _service = notificationService;
 
   static const _log = AppLogger('TimezoneLifecycleObserver');
 

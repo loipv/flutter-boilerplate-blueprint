@@ -1,10 +1,16 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
+// BEGIN_POSTHOG
+import 'package:posthog_flutter/posthog_flutter.dart';
+// END_POSTHOG
+// BEGIN_SENTRY
+import 'package:sentry_flutter/sentry_flutter.dart';
+// END_SENTRY
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:blueprint_app/core/constants/app_constants.dart';
 import 'package:blueprint_app/core/router/app_router.dart';
@@ -29,12 +35,10 @@ void main() {
     authStates = StreamController<UserEntity?>();
     // Not awaited: close() only completes once a listener drains the stream.
     addTearDown(() => unawaited(authStates.close()));
-    when(
-      () => authRepo.authStateChanges(),
-    ).thenAnswer((_) => authStates.stream);
-    when(
-      () => userRepo.getUserStream(any()),
-    ).thenAnswer((_) => Stream.value(null));
+    when(() => authRepo.authStateChanges())
+        .thenAnswer((_) => authStates.stream);
+    when(() => userRepo.getUserStream(any()))
+        .thenAnswer((_) => Stream.value(null));
   });
 
   /// Seeds SharedPreferences, pumps the app on [routerProvider] and returns
@@ -237,5 +241,39 @@ void main() {
         expect(location(router), '/');
       },
     );
+
+    // BEGIN_SENTRY
+    testWidgets(
+      'Given the router, When it is built, Then the root navigator reports to Sentry',
+      (tester) async {
+        await pumpRouter(tester, emitAuth: false);
+
+        expect(
+          tester
+              .widget<Navigator>(find.byType(Navigator).first)
+              .observers
+              .whereType<SentryNavigatorObserver>(),
+          hasLength(1),
+        );
+      },
+    );
+    // END_SENTRY
+
+    // BEGIN_POSTHOG
+    testWidgets(
+      'Given the router, When it is built, Then the root navigator reports screens to PostHog',
+      (tester) async {
+        await pumpRouter(tester, emitAuth: false);
+
+        expect(
+          tester
+              .widget<Navigator>(find.byType(Navigator).first)
+              .observers
+              .whereType<PosthogObserver>(),
+          hasLength(1),
+        );
+      },
+    );
+    // END_POSTHOG
   });
 }

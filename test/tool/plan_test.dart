@@ -98,9 +98,9 @@ void main() {
     });
 
     test('Given a key address, When dropped with [ads], Then it is kept', () {
-      final json =
-          jsonDecode(dropArbKeys('{"address": "a", "ads": "x"}', ['ads']))
-              as Map;
+      final json = jsonDecode(
+        dropArbKeys('{"address": "a", "ads": "x"}', ['ads']),
+      ) as Map;
 
       expect(json.keys.toList(), ['address']);
     });

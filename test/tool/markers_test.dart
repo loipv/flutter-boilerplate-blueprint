@@ -83,6 +83,27 @@ void main() {
     );
   });
 
+  test(
+    'stripMarkerLines collapses the blank lines a marker line kept apart',
+    () {
+      expect(
+        stripMarkerLines(
+          "import 'a';\n// BEGIN_X\nimport 'b';\n\n// END_X\n\nclass C {}\n",
+        ),
+        "import 'a';\nimport 'b';\n\nclass C {}\n",
+      );
+    },
+  );
+
+  test('stripMarkerLines keeps blank lines no marker separated', () {
+    const input = 'a\n\n\nb\n';
+    expect(stripMarkerLines(input), input);
+  });
+
+  test('stripBlocks collapses the blank lines a removed block kept apart', () {
+    expect(stripBlocks('a\n\n// BEGIN_X\nb\n// END_X\n\nc\n', 'X'), 'a\n\nc\n');
+  });
+
   test('stripMarkerLines ignores prose that mentions a marker', () {
     const input = 'see BEGIN_SENTRY in the docs\n';
     expect(stripMarkerLines(input), input);

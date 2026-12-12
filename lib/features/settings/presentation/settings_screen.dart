@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gap/gap.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -24,6 +24,7 @@ import 'package:blueprint_app/features/ads/presentation/ad_privacy_options_tile.
 // END_ADS
 // BEGIN_NOTIFICATIONS_IMPORTS
 import 'package:blueprint_app/core/services/notification_service.dart';
+
 // END_NOTIFICATIONS_IMPORTS
 
 class SettingsScreen extends ConsumerStatefulWidget {

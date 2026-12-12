@@ -228,9 +228,9 @@ android/app/src/production/google-services.json
 
 The Riverpod stack must be upgraded as a unit:
 
-- `flutter_riverpod: ^3.0.0`
-- `riverpod_annotation: ^4.0.0`
-- `riverpod_generator: ^4.0.0+1`
+- `flutter_riverpod: ^3.5.0`
+- `riverpod_annotation: ^4.0.8`
+- `riverpod_generator: ^4.0.10`
 
 Never change one without the others.
 

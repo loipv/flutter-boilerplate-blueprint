@@ -51,9 +51,8 @@ String? gradleAppId(String gradle, String flavor) {
   if (start < 0) return null;
   final next = gradle.indexOf('create("', start + 1);
   final block = gradle.substring(start, next < 0 ? gradle.length : next);
-  final match = RegExp(
-    r'manifestPlaceholders\["admobAppId"\]\s*=\s*"([^"]*)"',
-  ).firstMatch(block);
+  final match = RegExp(r'manifestPlaceholders\["admobAppId"\]\s*=\s*"([^"]*)"')
+      .firstMatch(block);
   return match?.group(1);
 }
 

@@ -20,14 +20,11 @@ part 'ads_controller.g.dart';
 /// Never throws: repository failures are logged and reported as "no ad".
 class AdsController {
   AdsController({
-    required AdsRepository repository,
-    required bool Function(AdFormat) isEnabled,
-    required String? Function(AdFormat) unitId,
-    required AdFrequencyCap cap,
-  }) : _repository = repository,
-       _isEnabled = isEnabled,
-       _unitId = unitId,
-       _cap = cap;
+    required this._repository,
+    required this._isEnabled,
+    required this._unitId,
+    required this._cap,
+  });
 
   static const _log = AppLogger('AdsController');
   static const _appOpenQuietPeriod = Duration(seconds: 5);

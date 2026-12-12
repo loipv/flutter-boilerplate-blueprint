@@ -161,7 +161,7 @@ UPLOAD_STORE_PASSWORD=
 UPLOAD_KEY_PASSWORD=
 ```
 
-`POSTHOG_HOST` is optional. Leave it blank for the SDK default, or set it if you use PostHog EU cloud or a custom/self-hosted domain.
+`POSTHOG_HOST` is optional. Leave it blank for the SDK default, or set it if you use PostHog EU cloud or a custom/self-hosted domain. If that domain is a reverse proxy, it must forward `/i/v1/analytics/events`: `posthog_flutter` 6 sends events there instead of `/batch/`.
 
 `FIREBASE_AUTH_DOMAIN` is optional. Set it only if you use a custom Firebase Auth redirect domain. Most apps can leave it blank.
 

@@ -27,9 +27,8 @@ void main() {
         debugGeographyEea: any(named: 'debugGeographyEea'),
       ),
     ).thenAnswer((_) async {});
-    when(
-      () => gateway.loadAndShowConsentFormIfRequired(),
-    ).thenAnswer((_) async {});
+    when(() => gateway.loadAndShowConsentFormIfRequired())
+        .thenAnswer((_) async {});
     when(() => gateway.initializeSdk()).thenAnswer((_) async {});
     when(() => gateway.canRequestAds()).thenAnswer((_) async => true);
     when(() => gateway.privacyOptionsRequired()).thenAnswer((_) async => true);
@@ -42,9 +41,8 @@ void main() {
       'Then initializeSdk runs once and is not awaited behind the form',
       () async {
         final form = Completer<void>();
-        when(
-          () => gateway.loadAndShowConsentFormIfRequired(),
-        ).thenAnswer((_) => form.future);
+        when(() => gateway.loadAndShowConsentFormIfRequired())
+            .thenAnswer((_) => form.future);
 
         final result = repo.initialize(debugGeographyEea: false);
         await pumpEventQueue();
@@ -64,12 +62,10 @@ void main() {
       () async {
         final form = Completer<void>();
         var calls = 0;
-        when(
-          () => gateway.canRequestAds(),
-        ).thenAnswer((_) async => calls++ > 0);
-        when(
-          () => gateway.loadAndShowConsentFormIfRequired(),
-        ).thenAnswer((_) => form.future);
+        when(() => gateway.canRequestAds())
+            .thenAnswer((_) async => calls++ > 0);
+        when(() => gateway.loadAndShowConsentFormIfRequired())
+            .thenAnswer((_) => form.future);
 
         final result = repo.initialize(debugGeographyEea: false);
         await pumpEventQueue();
@@ -113,13 +109,11 @@ void main() {
           debugGeographyEea: any(named: 'debugGeographyEea'),
         ),
       ).thenThrow(StateError('sync'));
-      when(
-        () => gateway.loadAndShowConsentFormIfRequired(),
-      ).thenAnswer((_) async => throw StateError('async'));
+      when(() => gateway.loadAndShowConsentFormIfRequired())
+          .thenAnswer((_) async => throw StateError('async'));
       when(() => gateway.canRequestAds()).thenThrow(StateError('sync'));
-      when(
-        () => gateway.privacyOptionsRequired(),
-      ).thenAnswer((_) async => throw StateError('async'));
+      when(() => gateway.privacyOptionsRequired())
+          .thenAnswer((_) async => throw StateError('async'));
       when(() => gateway.initializeSdk()).thenThrow(StateError('sync'));
 
       expect(await repo.initialize(debugGeographyEea: false), noAdsConsent);
@@ -127,9 +121,8 @@ void main() {
 
     test('Given initializeSdk throws, When initialize, Then it still '
         'returns consent', () async {
-      when(
-        () => gateway.initializeSdk(),
-      ).thenAnswer((_) async => throw StateError('async'));
+      when(() => gateway.initializeSdk())
+          .thenAnswer((_) async => throw StateError('async'));
 
       final result = await repo.initialize(debugGeographyEea: false);
 
@@ -148,9 +141,8 @@ void main() {
         'Then the gateway receives debugGeographyEea: true', () async {
       await repo.initialize(debugGeographyEea: true);
 
-      verify(
-        () => gateway.requestConsentInfoUpdate(debugGeographyEea: true),
-      ).called(1);
+      verify(() => gateway.requestConsentInfoUpdate(debugGeographyEea: true))
+          .called(1);
     });
   });
 
@@ -158,9 +150,8 @@ void main() {
     test('Given showPrivacyOptionsForm throws, When showPrivacyOptions, '
         'Then it returns the consent re-read from the gateway', () async {
       when(() => gateway.showPrivacyOptionsForm()).thenThrow(StateError('x'));
-      when(
-        () => gateway.privacyOptionsRequired(),
-      ).thenAnswer((_) async => false);
+      when(() => gateway.privacyOptionsRequired())
+          .thenAnswer((_) async => false);
 
       final result = await repo.showPrivacyOptions();
 
@@ -177,12 +168,10 @@ void main() {
       ad = MockLoadedAd();
       clock = DateTime(2026, 1, 1, 12);
       repo = GoogleMobileAdsRepository(gateway, now: () => clock);
-      when(
-        () => gateway.loadFullScreen(any(), any()),
-      ).thenAnswer((_) async => ad);
-      when(
-        () => ad.show(),
-      ).thenAnswer((_) async => const AdShowResult(shown: true));
+      when(() => gateway.loadFullScreen(any(), any()))
+          .thenAnswer((_) async => ad);
+      when(() => ad.show())
+          .thenAnswer((_) async => const AdShowResult(shown: true));
     });
 
     test('Given a preloaded interstitial, When showInterstitial and the ad '
@@ -192,9 +181,8 @@ void main() {
 
       expect(await repo.showInterstitial(), isTrue);
 
-      verify(
-        () => gateway.loadFullScreen(AdFormat.interstitial, unit),
-      ).called(2);
+      verify(() => gateway.loadFullScreen(AdFormat.interstitial, unit))
+          .called(2);
       verify(() => ad.dispose()).called(1);
     });
 
@@ -210,9 +198,8 @@ void main() {
         'Given loadFullScreen throws AdLoadException($code), '
         'When preload then showInterstitial, Then no throw and false',
         () async {
-          when(
-            () => gateway.loadFullScreen(any(), any()),
-          ).thenThrow(AdLoadException(code, 'nope'));
+          when(() => gateway.loadFullScreen(any(), any()))
+              .thenThrow(AdLoadException(code, 'nope'));
 
           await repo.preload(AdFormat.interstitial, adUnitId: unit);
 
@@ -223,9 +210,8 @@ void main() {
 
     test('Given loadFullScreen throws asynchronously, When preload, '
         'Then no throw', () async {
-      when(
-        () => gateway.loadFullScreen(any(), any()),
-      ).thenAnswer((_) async => throw const AdLoadException(0, 'x'));
+      when(() => gateway.loadFullScreen(any(), any()))
+          .thenAnswer((_) async => throw const AdLoadException(0, 'x'));
 
       await repo.preload(AdFormat.rewarded, adUnitId: unit);
 
@@ -234,16 +220,14 @@ void main() {
 
     test('Given show reports shown: false, When showInterstitial, '
         'Then false and the slot is reloaded', () async {
-      when(
-        () => ad.show(),
-      ).thenAnswer((_) async => const AdShowResult(shown: false));
+      when(() => ad.show())
+          .thenAnswer((_) async => const AdShowResult(shown: false));
       await repo.preload(AdFormat.interstitial, adUnitId: unit);
 
       expect(await repo.showInterstitial(), isFalse);
 
-      verify(
-        () => gateway.loadFullScreen(AdFormat.interstitial, unit),
-      ).called(2);
+      verify(() => gateway.loadFullScreen(AdFormat.interstitial, unit))
+          .called(2);
       verify(() => ad.dispose()).called(1);
     });
 
@@ -254,17 +238,15 @@ void main() {
 
       expect(await repo.showInterstitial(), isFalse);
 
-      verify(
-        () => gateway.loadFullScreen(AdFormat.interstitial, unit),
-      ).called(2);
+      verify(() => gateway.loadFullScreen(AdFormat.interstitial, unit))
+          .called(2);
       verify(() => ad.dispose()).called(1);
     });
 
     test('Given rewarded show throws asynchronously, When showRewarded, '
         'Then RewardUnavailable and the slot is reloaded', () async {
-      when(
-        () => ad.show(),
-      ).thenAnswer((_) async => throw PlatformException(code: 'x'));
+      when(() => ad.show())
+          .thenAnswer((_) async => throw PlatformException(code: 'x'));
       await repo.preload(AdFormat.rewarded, adUnitId: unit);
 
       expect(await repo.showRewarded(), isA<RewardUnavailable>());
@@ -284,27 +266,24 @@ void main() {
     test('Given two preload calls before the first load completes, '
         'When both finish, Then loadFullScreen ran once', () async {
       final load = Completer<LoadedAd>();
-      when(
-        () => gateway.loadFullScreen(any(), any()),
-      ).thenAnswer((_) => load.future);
+      when(() => gateway.loadFullScreen(any(), any()))
+          .thenAnswer((_) => load.future);
 
       final a = repo.preload(AdFormat.interstitial, adUnitId: unit);
       final b = repo.preload(AdFormat.interstitial, adUnitId: unit);
       load.complete(ad);
       await Future.wait([a, b]);
 
-      verify(
-        () => gateway.loadFullScreen(AdFormat.interstitial, unit),
-      ).called(1);
+      verify(() => gateway.loadFullScreen(AdFormat.interstitial, unit))
+          .called(1);
     });
 
     test('Given a filled slot, When preload, Then no new load', () async {
       await repo.preload(AdFormat.interstitial, adUnitId: unit);
       await repo.preload(AdFormat.interstitial, adUnitId: unit);
 
-      verify(
-        () => gateway.loadFullScreen(AdFormat.interstitial, unit),
-      ).called(1);
+      verify(() => gateway.loadFullScreen(AdFormat.interstitial, unit))
+          .called(1);
     });
 
     test(

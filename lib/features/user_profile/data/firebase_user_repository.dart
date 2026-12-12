@@ -58,9 +58,8 @@ class FirebaseUserRepository implements UserRepository {
   @override
   Future<void> savePreferences(String uid, UserPreferences prefs) async {
     try {
-      await _userDoc(
-        uid,
-      ).set({'preferences': prefs.toJson()}, SetOptions(merge: true));
+      await _userDoc(uid)
+          .set({'preferences': prefs.toJson()}, SetOptions(merge: true));
     } catch (e, st) {
       _log.error('savePreferences failed', error: e, stackTrace: st);
       throw const Failure.server();
@@ -96,9 +95,8 @@ class FirebaseUserRepository implements UserRepository {
   @override
   Future<void> markOnboardingComplete(String uid) async {
     try {
-      await _userDoc(
-        uid,
-      ).set({'onboardingCompleted': true}, SetOptions(merge: true));
+      await _userDoc(uid)
+          .set({'onboardingCompleted': true}, SetOptions(merge: true));
     } catch (e, st) {
       _log.error('markOnboardingComplete failed', error: e, stackTrace: st);
     }

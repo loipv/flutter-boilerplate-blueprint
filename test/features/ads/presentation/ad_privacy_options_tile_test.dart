@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gap/gap.dart';
 import 'package:mocktail/mocktail.dart';
@@ -37,9 +37,8 @@ void main() {
         debugGeographyEea: any(named: 'debugGeographyEea'),
       ),
     ).thenAnswer((_) async => consent);
-    when(
-      () => repository.showPrivacyOptions(),
-    ).thenAnswer((_) async => consent);
+    when(() => repository.showPrivacyOptions())
+        .thenAnswer((_) async => consent);
     return pumpApp(
       tester,
       const AdPrivacyOptionsTile(header: Text('Ads header')),

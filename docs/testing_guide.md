@@ -306,7 +306,7 @@ The security rules and Cloud Functions are tested in Node with `vitest`, against
 
 - Node 22
 - Java 21+ (the emulators run on the JVM)
-- Firebase CLI (`npm i -g firebase-tools`; CI pins `firebase-tools@15.13.0`)
+- Firebase CLI (`npm i -g firebase-tools`; CI pins `firebase-tools@15.39.0`)
 
 The first run downloads the emulator jars to `~/.cache/firebase/emulators`.
 
@@ -343,7 +343,7 @@ Seed data with `withSecurityRulesDisabled`, then act as `authenticatedContext(ui
 
 ### Adding a Function Test
 
-Add the cases to `functions/test/index.test.ts` (or a `functions/test/<name>.test.ts` next to a new `functions/src/<name>.ts`). Import the function from `../src/index` and call its `.run(...)` with the request or event the handler expects. The Admin SDK in `src/index.ts` already points at the Firestore emulator, so seed and check data with `admin.firestore()`:
+Add the cases to `functions/test/index.test.ts` (or a `functions/test/<name>.test.ts` next to a new `functions/src/<name>.ts`). Import the function from `../src/index` and call its `.run(...)` with the request or event the handler expects. The Admin SDK in `src/index.ts` already points at the Firestore emulator, so seed and check data with `getFirestore()` from `firebase-admin/firestore`:
 
 ```ts
 it('Given a user without createdAt, When triggered, Then it stamps createdAt', async () => {
@@ -352,7 +352,7 @@ it('Given a user without createdAt, When triggered, Then it stamps createdAt', a
 
   await onUserCreate.run({ params: { userId: 'u1' }, data: await ref.get() } as any);
 
-  expect((await ref.get()).data()?.createdAt).toBeInstanceOf(admin.firestore.Timestamp);
+  expect((await ref.get()).data()?.createdAt).toBeInstanceOf(Timestamp);
 });
 ```
 
@@ -410,11 +410,11 @@ The device reaches the emulators through `--dart-define=EMULATOR_HOST`:
 - Any other device id (an iOS simulator) gets `localhost`, which the simulator shares with the host.
 - Set `EMULATOR_HOST` to override either.
 
-The first iOS build runs `pod install` and can fail with `CocoaPods could not find compatible versions for pod "Firebase/..."` and "specs repository is too out-of-date". Run `pod repo update` once, then run the target again. An iOS build also writes `ios/Podfile.lock`.
+The first iOS build fetches the plugins' Swift packages (the Firebase iOS SDK is the largest), which takes several minutes. An iOS build also writes `ios/Podfile.lock`.
 
 ### Stub Config Files
 
-The staging flavor does not build without its native Firebase config: the Android Google Services plugin needs `android/app/src/staging/google-services.json`, and the iOS build phase copies `ios/config/Staging/GoogleService-Info.plist`. `scripts/integration_stubs.sh` writes a placeholder for each one, pointing at `demo-test` with the staging package / bundle id, **only when the file is missing**. A real `flutterfire configure` output is never overwritten. Both files are gitignored, so a stub is never committed. When you set up the real staging project, replace any stub with the real file (or delete the stub first).
+The staging flavor does not build without its native Firebase config: the Android Google Services plugin needs `android/app/src/staging/google-services.json`, and the iOS build phase copies `ios/config/Staging/GoogleService-Info.plist`. `scripts/integration_stubs.sh` writes a placeholder for each one, pointing at `demo-test` with the staging package / bundle id and a well-formed placeholder API key (the Firebase SDKs refuse to start on a malformed one). It writes a file **only when it is missing or is an earlier stub** (its project id is `demo-test`). A real `flutterfire configure` output is never overwritten. Both files are gitignored, so a stub is never committed. When you set up the real staging project, replace any stub with the real file (or delete the stub first).
 
 ### Why a Secondary Firebase App
 

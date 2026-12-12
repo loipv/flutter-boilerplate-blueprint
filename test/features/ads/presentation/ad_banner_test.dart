@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -225,9 +225,8 @@ void main() {
     final container = ProviderContainer(
       overrides: [
         controllerOverride(),
-        adsEnabledProvider(
-          AdFormat.banner,
-        ).overrideWith((ref) => ref.watch(flag)),
+        adsEnabledProvider(AdFormat.banner)
+            .overrideWith((ref) => ref.watch(flag)),
       ],
     );
     addTearDown(container.dispose);

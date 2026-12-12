@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:blueprint_app/features/auth/domain/user_preferences.dart';
 
@@ -22,14 +22,11 @@ void main() {
       expect(UserPreferences.fromJson(prefs.toJson()), prefs);
     });
 
-    test(
-      'Given languageCode vi, When round-tripped through JSON, Then it is preserved',
-      () {
-        const prefs = UserPreferences(languageCode: 'vi');
+    test('Given languageCode vi, When round-tripped through JSON, Then it is preserved', () {
+      const prefs = UserPreferences(languageCode: 'vi');
 
-        expect(UserPreferences.fromJson(prefs.toJson()).languageCode, 'vi');
-      },
-    );
+      expect(UserPreferences.fromJson(prefs.toJson()).languageCode, 'vi');
+    });
 
     test(
       'Given JSON without languageCode, When parsed, Then languageCode is null',

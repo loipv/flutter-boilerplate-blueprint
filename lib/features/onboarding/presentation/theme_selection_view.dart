@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
@@ -144,20 +144,26 @@ class _ThemeOption extends StatelessWidget {
             ? primary.withValues(alpha: 0.06)
             : Theme.of(context).colorScheme.surface,
       ),
-      child: ListTile(
-        onTap: onTap,
-        leading: Icon(icon, color: selected ? primary : null),
-        title: Text(label, style: AppTypography.titleMedium),
-        subtitle: Text(
-          subtitle,
-          style: AppTypography.bodySmall.copyWith(
-            color: AppColors.textSecondary(context),
+      // Transparent Material so the ink splash paints above the decoration.
+      child: Material(
+        type: MaterialType.transparency,
+        child: ListTile(
+          onTap: onTap,
+          leading: Icon(icon, color: selected ? primary : null),
+          title: Text(label, style: AppTypography.titleMedium),
+          subtitle: Text(
+            subtitle,
+            style: AppTypography.bodySmall.copyWith(
+              color: AppColors.textSecondary(context),
+            ),
+          ),
+          trailing: selected
+              ? Icon(LucideIcons.circleCheck, color: primary)
+              : null,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
           ),
         ),
-        trailing: selected
-            ? Icon(LucideIcons.circleCheck, color: primary)
-            : null,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       ),
     );
   }

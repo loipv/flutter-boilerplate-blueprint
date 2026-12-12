@@ -87,6 +87,12 @@ for name in notifications ads apple google anon; do
   fi
 done
 
+# Marker removal must leave Dart that `dart format` would not rewrite.
+dart_dirs=()
+for d in lib test integration_test; do [ -d "$d" ] && dart_dirs+=("$d"); done
+"${DART[@]}" format --output=none --set-exit-if-changed "${dart_dirs[@]}" ||
+  fail "init left unformatted Dart files"
+
 make setup analyze check-test-layout coverage || fail "make setup analyze check-test-layout coverage"
 
 if [ -n "${VERIFY_KEEP:-}" ]; then

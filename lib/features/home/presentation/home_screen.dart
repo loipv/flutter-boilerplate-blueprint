@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gap/gap.dart';
 import 'package:blueprint_app/core/l10n/l10n_extension.dart';
@@ -6,6 +6,7 @@ import 'package:blueprint_app/core/theme/app_spacing.dart';
 import 'package:blueprint_app/core/theme/app_typography.dart';
 // BEGIN_ADS
 import 'package:blueprint_app/features/ads/presentation/ad_banner.dart';
+
 // END_ADS
 
 class HomeScreen extends ConsumerWidget {

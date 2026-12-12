@@ -15,10 +15,7 @@ part 'google_mobile_ads_repository.g.dart';
 /// Holds the consent and ad logic; all SDK access goes through
 /// [GoogleMobileAdsGateway]. Constructing it never touches the SDK.
 class GoogleMobileAdsRepository implements AdsRepository {
-  GoogleMobileAdsRepository(
-    this._gateway, {
-    DateTime Function() now = DateTime.now,
-  }) : _now = now;
+  GoogleMobileAdsRepository(this._gateway, {this._now = DateTime.now});
 
   final GoogleMobileAdsGateway _gateway;
   final DateTime Function() _now;

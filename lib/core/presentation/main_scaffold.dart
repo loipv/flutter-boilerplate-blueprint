@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -7,6 +7,7 @@ import 'package:blueprint_app/core/utils/app_haptics.dart';
 // BEGIN_ADS
 import 'package:blueprint_app/features/ads/application/ads_controller.dart';
 import 'package:blueprint_app/features/ads/application/app_open_ad_observer.dart';
+
 // END_ADS
 
 class MainScaffold extends ConsumerStatefulWidget {
@@ -75,9 +76,8 @@ class _MainScaffoldState extends ConsumerState<MainScaffold>
       ),
       bottomNavigationBar: NavigationBarTheme(
         data: NavigationBarThemeData(
-          indicatorColor: Theme.of(
-            context,
-          ).colorScheme.primary.withValues(alpha: 0.12),
+          indicatorColor: Theme.of(context).colorScheme.primary
+              .withValues(alpha: 0.12),
           labelTextStyle: WidgetStateProperty.resolveWith((states) {
             final isSelected = states.contains(WidgetState.selected);
             return TextStyle(

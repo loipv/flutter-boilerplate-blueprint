@@ -15,7 +15,8 @@
  *   npm run serve
  */
 
-import * as admin from 'firebase-admin';
+import { getApps, initializeApp } from 'firebase-admin/app';
+import { FieldValue, getFirestore } from 'firebase-admin/firestore';
 import { onCall, HttpsError } from 'firebase-functions/v2/https';
 import { onDocumentCreated } from 'firebase-functions/v2/firestore';
 import { logger } from 'firebase-functions';
@@ -25,9 +26,9 @@ import { logger } from 'firebase-functions';
 // no service account JSON needed here.
 // Guarded so a second module (or test file) importing this one does not
 // re-initialize the default app.
-if (admin.apps.length === 0) admin.initializeApp();
+if (getApps().length === 0) initializeApp();
 
-const db = admin.firestore();
+const db = getFirestore();
 
 // ─── Region ───────────────────────────────────────────────────────────────────
 // Set to the region closest to your users.
@@ -96,7 +97,7 @@ export const onUserCreate = onDocumentCreated(
     // Example: stamp a server-side createdAt if the client didn't set one
     if (!data.createdAt) {
       await db.collection('users').doc(userId).update({
-        createdAt: admin.firestore.FieldValue.serverTimestamp(),
+        createdAt: FieldValue.serverTimestamp(),
       });
     }
   },

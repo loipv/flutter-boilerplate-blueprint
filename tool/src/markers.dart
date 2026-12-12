@@ -15,9 +15,23 @@ final RegExp _markerLine = RegExp(
   r'^\s*(?://|#|<!--)\s*(BEGIN|END)_([A-Z][A-Z0-9_]*)\s*(?:-->)?\s*$',
 );
 
+/// Adds [line] to [kept], unless it is blank, the last kept line is blank and
+/// lines were removed between the two: removal must not leave a double blank
+/// line that `dart format` would rewrite.
+void _keep(List<String> kept, String line, {required bool afterRemoval}) {
+  if (afterRemoval &&
+      line.trim().isEmpty &&
+      kept.isNotEmpty &&
+      kept.last.trim().isEmpty) {
+    return;
+  }
+  kept.add(line);
+}
+
 /// Removes each `BEGIN_<marker>` ... `END_<marker>` block, marker lines included.
 String stripBlocks(String text, String marker) {
   final kept = <String>[];
+  var removed = false;
   var open = false;
   var openLine = 0;
   final lines = text.split('\n');
@@ -42,9 +56,15 @@ String stripBlocks(String text, String marker) {
         }
         open = false;
       }
+      removed = true;
       continue;
     }
-    if (!open) kept.add(lines[i]);
+    if (open) {
+      removed = true;
+    } else {
+      _keep(kept, lines[i], afterRemoval: removed);
+      removed = false;
+    }
   }
   if (open) {
     throw MarkerException('Unclosed BEGIN_$marker at line $openLine');
@@ -53,8 +73,19 @@ String stripBlocks(String text, String marker) {
 }
 
 /// Removes every marker line of any name, keeping the content between them.
-String stripMarkerLines(String text) =>
-    text.split('\n').where((line) => !_markerLine.hasMatch(line)).join('\n');
+String stripMarkerLines(String text) {
+  final kept = <String>[];
+  var removed = false;
+  for (final line in text.split('\n')) {
+    if (_markerLine.hasMatch(line)) {
+      removed = true;
+    } else {
+      _keep(kept, line, afterRemoval: removed);
+      removed = false;
+    }
+  }
+  return kept.join('\n');
+}
 
 /// Whether [text] contains at least one marker line.
 bool hasMarkerLines(String text) => text.split('\n').any(_markerLine.hasMatch);

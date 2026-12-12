@@ -1,5 +1,6 @@
 // BEGIN_NOTIFICATIONS
-import 'package:flutter/material.dart' show TimeOfDay;
+import 'package:material_ui/material_ui.dart' show TimeOfDay;
+
 // END_NOTIFICATIONS
 import 'dart:ui' show Locale;
 
@@ -74,12 +75,10 @@ void main() {
     // BEGIN_NOTIFICATIONS
     notifications = _MockNotificationService();
     when(() => notifications.init()).thenAnswer((_) async {});
-    when(
-      () => notifications.onNotificationTap,
-    ).thenAnswer((_) => const Stream<String?>.empty());
-    when(
-      () => notifications.rescheduleIfTimezoneChanged(any(), any()),
-    ).thenAnswer((_) async {});
+    when(() => notifications.onNotificationTap)
+        .thenAnswer((_) => const Stream<String?>.empty());
+    when(() => notifications.rescheduleIfTimezoneChanged(any(), any()))
+        .thenAnswer((_) async {});
     when(
       () => notifications.scheduleDailyNotification(
         time: any(named: 'time'),
@@ -89,9 +88,8 @@ void main() {
         channelDescription: any(named: 'channelDescription'),
       ),
     ).thenAnswer((_) async {});
-    when(
-      () => notifications.cancelDailyNotification(),
-    ).thenAnswer((_) async {});
+    when(() => notifications.cancelDailyNotification())
+        .thenAnswer((_) async {});
     // END_NOTIFICATIONS
   });
 

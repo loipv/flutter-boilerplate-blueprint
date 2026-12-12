@@ -43,76 +43,59 @@ void main() {
   }
 
   group('hapticsEnabled', () {
-    test(
-      'Given the user is signed out, When reading hapticsEnabled, Then it falls back to true',
-      () async {
-        await signIn(null);
-        await settle();
+    test('Given the user is signed out, When reading hapticsEnabled, Then it falls back to true', () async {
+      await signIn(null);
+      await settle();
 
-        expect(container.read(hapticsEnabledProvider), isTrue);
-        verifyNever(() => userRepo.getUserStream(any()));
-      },
-    );
+      expect(container.read(hapticsEnabledProvider), isTrue);
+      verifyNever(() => userRepo.getUserStream(any()));
+    });
 
-    test(
-      'Given a signed-in user whose profile is still loading, When reading hapticsEnabled, Then it falls back to true',
-      () async {
-        when(
-          () => userRepo.getUserStream('u1'),
-        ).thenAnswer((_) => const Stream<UserEntity?>.empty());
-        await signIn(user);
+    test('Given a signed-in user whose profile is still loading, When reading hapticsEnabled, Then it falls back to true', () async {
+      when(() => userRepo.getUserStream('u1'))
+          .thenAnswer((_) => const Stream<UserEntity?>.empty());
+      await signIn(user);
 
-        expect(container.read(userProfileStreamProvider).isLoading, isTrue);
-        expect(container.read(hapticsEnabledProvider), isTrue);
-      },
-    );
+      expect(container.read(userProfileStreamProvider).isLoading, isTrue);
+      expect(container.read(hapticsEnabledProvider), isTrue);
+    });
 
-    test(
-      'Given a profile with hapticsEnabled false, When reading hapticsEnabled, Then it is false',
-      () async {
-        when(() => userRepo.getUserStream('u1')).thenAnswer(
-          (_) => Stream.value(
-            user.copyWith(
-              preferences: const UserPreferences(hapticsEnabled: false),
-            ),
+    test('Given a profile with hapticsEnabled false, When reading hapticsEnabled, Then it is false', () async {
+      when(() => userRepo.getUserStream('u1')).thenAnswer(
+        (_) => Stream.value(
+          user.copyWith(
+            preferences: const UserPreferences(hapticsEnabled: false),
           ),
-        );
-        await signIn(user);
-        await settle();
+        ),
+      );
+      await signIn(user);
+      await settle();
 
-        expect(container.read(hapticsEnabledProvider), isFalse);
-      },
-    );
+      expect(container.read(hapticsEnabledProvider), isFalse);
+    });
 
-    test(
-      'Given a profile with hapticsEnabled true, When reading hapticsEnabled, Then it is true',
-      () async {
-        when(() => userRepo.getUserStream('u1')).thenAnswer(
-          (_) => Stream.value(
-            user.copyWith(
-              preferences: const UserPreferences(hapticsEnabled: true),
-            ),
+    test('Given a profile with hapticsEnabled true, When reading hapticsEnabled, Then it is true', () async {
+      when(() => userRepo.getUserStream('u1')).thenAnswer(
+        (_) => Stream.value(
+          user.copyWith(
+            preferences: const UserPreferences(hapticsEnabled: true),
           ),
-        );
-        await signIn(user);
-        await settle();
+        ),
+      );
+      await signIn(user);
+      await settle();
 
-        expect(container.read(hapticsEnabledProvider), isTrue);
-      },
-    );
+      expect(container.read(hapticsEnabledProvider), isTrue);
+    });
 
-    test(
-      'Given the profile stream errors, When reading hapticsEnabled, Then it falls back to true',
-      () async {
-        when(
-          () => userRepo.getUserStream('u1'),
-        ).thenAnswer((_) => Stream<UserEntity?>.error(Exception('boom')));
-        await signIn(user);
-        await settle();
+    test('Given the profile stream errors, When reading hapticsEnabled, Then it falls back to true', () async {
+      when(() => userRepo.getUserStream('u1'))
+          .thenAnswer((_) => Stream<UserEntity?>.error(Exception('boom')));
+      await signIn(user);
+      await settle();
 
-        expect(container.read(userProfileStreamProvider).hasError, isTrue);
-        expect(container.read(hapticsEnabledProvider), isTrue);
-      },
-    );
+      expect(container.read(userProfileStreamProvider).hasError, isTrue);
+      expect(container.read(hapticsEnabledProvider), isTrue);
+    });
   });
 }

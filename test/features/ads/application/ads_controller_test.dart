@@ -46,12 +46,10 @@ void main() {
     );
     when(() => repository.showInterstitial()).thenAnswer((_) async => true);
     when(() => repository.showAppOpen()).thenAnswer((_) async => true);
-    when(
-      () => repository.showRewarded(),
-    ).thenAnswer((_) async => const RewardEarned(1, 'coin'));
-    when(
-      () => repository.preload(any(), adUnitId: any(named: 'adUnitId')),
-    ).thenAnswer((_) async {});
+    when(() => repository.showRewarded())
+        .thenAnswer((_) async => const RewardEarned(1, 'coin'));
+    when(() => repository.preload(any(), adUnitId: any(named: 'adUnitId')))
+        .thenAnswer((_) async {});
   });
 
   test('Given interstitial disabled, When shown, Then false and the '
@@ -114,18 +112,16 @@ void main() {
       () => repository.preload(AdFormat.rewarded, adUnitId: 'unit-rewarded'),
     ).called(1);
 
-    when(
-      () => repository.showRewarded(),
-    ).thenAnswer((_) async => const RewardDismissed());
+    when(() => repository.showRewarded())
+        .thenAnswer((_) async => const RewardDismissed());
     expect(await controller.showRewarded(), isA<RewardDismissed>());
   });
 
   test('Given a preload that throws, When shown returns false, Then the '
       'controller still returns false', () async {
     when(() => repository.showInterstitial()).thenAnswer((_) async => false);
-    when(
-      () => repository.preload(any(), adUnitId: any(named: 'adUnitId')),
-    ).thenThrow(StateError('boom'));
+    when(() => repository.preload(any(), adUnitId: any(named: 'adUnitId')))
+        .thenThrow(StateError('boom'));
 
     expect(await controller.maybeShowInterstitial(), isFalse);
   });
@@ -146,9 +142,8 @@ void main() {
 
   test('Given rewarded unavailable, When shown, Then it preloads rewarded '
       'and does not record the cap', () async {
-    when(
-      () => repository.showRewarded(),
-    ).thenAnswer((_) async => const RewardUnavailable());
+    when(() => repository.showRewarded())
+        .thenAnswer((_) async => const RewardUnavailable());
 
     expect(await controller.showRewarded(), isA<RewardUnavailable>());
     expect(await controller.maybeShowInterstitial(), isTrue);
@@ -196,9 +191,8 @@ void main() {
 
     expect(await controller.maybeShowAppOpen(), isFalse);
 
-    verify(
-      () => repository.preload(AdFormat.appOpen, adUnitId: 'unit-appOpen'),
-    ).called(1);
+    verify(() => repository.preload(AdFormat.appOpen, adUnitId: 'unit-appOpen'))
+        .called(1);
   });
 
   test('Given some formats disabled or without a unit ID, When '
@@ -238,9 +232,8 @@ void main() {
 
     expect(await controller.loadBanner(width: 320), same(handle));
 
-    verify(
-      () => repository.loadBanner(adUnitId: 'unit-banner', width: 320),
-    ).called(1);
+    verify(() => repository.loadBanner(adUnitId: 'unit-banner', width: 320))
+        .called(1);
   });
 
   test('Given banner disabled, When loadBanner, Then null and the '

@@ -28,12 +28,10 @@ class FirebaseAuthRepository implements AuthRepository {
   FirebaseAuthRepository(
     this._firebaseAuth,
     this._analytics, {
-    required GoogleSignIn googleSignIn,
-    required AppleCredentialFetcher fetchAppleCredential,
+    required this._googleSignIn,
+    required this._fetchAppleCredential,
     bool? isAndroid,
-  }) : _googleSignIn = googleSignIn,
-       _fetchAppleCredential = fetchAppleCredential,
-       _isAndroid = isAndroid ?? Platform.isAndroid;
+  }) : _isAndroid = isAndroid ?? Platform.isAndroid;
 
   final FirebaseAuth _firebaseAuth;
   final AnalyticsRepository _analytics;
