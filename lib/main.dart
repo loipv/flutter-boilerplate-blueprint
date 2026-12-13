@@ -2,6 +2,9 @@ import 'package:firebase_app_check/firebase_app_check.dart';
 // BEGIN_FIREBASE_ANALYTICS
 import 'package:firebase_analytics/firebase_analytics.dart';
 // END_FIREBASE_ANALYTICS
+// BEGIN_CRASHLYTICS
+import 'package:firebase_crashlytics/firebase_crashlytics.dart';
+// END_CRASHLYTICS
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
@@ -124,6 +127,17 @@ Future<void> main() async {
             appGroupId: firebaseOptions.appGroupId,
           ),
   );
+  // BEGIN_CRASHLYTICS
+  // Set before SentryFlutter.init: Sentry chains the handlers it finds.
+  await FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(
+    !kDebugMode,
+  );
+  FlutterError.onError = FirebaseCrashlytics.instance.recordFlutterFatalError;
+  PlatformDispatcher.instance.onError = (error, stack) {
+    FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
+    return true;
+  };
+  // END_CRASHLYTICS
   // BEGIN_FIREBASE_ANALYTICS
   await FirebaseAnalytics.instance.setAnalyticsCollectionEnabled(!verboseSdks);
   // END_FIREBASE_ANALYTICS
@@ -212,6 +226,10 @@ Future<void> main() async {
       options.tracesSampleRate = env.sentryTracesSampleRate;
       options.sendDefaultPii = false;
       options.debug = verboseSdks;
+      // BEGIN_CRASHLYTICS
+      // Crashlytics owns native crashes when both are kept.
+      options.enableNativeCrashHandling = false;
+      // END_CRASHLYTICS
     }, appRunner: startApp);
     return;
   }

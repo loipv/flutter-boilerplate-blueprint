@@ -13,6 +13,7 @@ enum Feature {
   remoteConfig,
   ads,
   firebaseAnalytics,
+  crashlytics,
 }
 
 /// Kebab-case flag name: `remoteConfig` -> `remote-config`.

@@ -1,5 +1,10 @@
+import 'dart:async';
 import 'dart:developer' as developer;
 
+// BEGIN_CRASHLYTICS
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_crashlytics/firebase_crashlytics.dart';
+// END_CRASHLYTICS
 import 'package:flutter/foundation.dart';
 import 'package:logging/logging.dart';
 // BEGIN_SENTRY
@@ -10,11 +15,12 @@ import 'package:sentry_flutter/sentry_flutter.dart';
 /// Initialise the root logging listener. Call once in `main()` before
 /// `SentryFlutter.init`.
 ///
-/// - DEBUG: console output + DevTools + Sentry error forwarding
+/// - DEBUG: console output + DevTools + Sentry and Crashlytics forwarding
 /// - RELEASE: console silenced; only SEVERE (AppLogger.error) goes to Sentry
+///   and Crashlytics
 ///
-/// If you remove Sentry, delete the `sentry_flutter` import and the
-/// `Sentry.captureException` block below.
+/// Each vendor sits in its own marker block below; `tool/init.dart` removes it
+/// with the feature.
 void initLogging() {
   Logger.root.level = kReleaseMode ? Level.SEVERE : Level.ALL;
 
@@ -45,6 +51,27 @@ void initLogging() {
       );
     }
     // END_SENTRY
+
+    // BEGIN_CRASHLYTICS
+    // Forward SEVERE as a non-fatal. Runs before Firebase.initializeApp too,
+    // so skip until it is ready. A failure is swallowed: logging from inside
+    // this listener would re-enter the stream (Bad state) and loop at SEVERE.
+    if (record.level >= Level.SEVERE &&
+        record.error != null &&
+        Firebase.apps.isNotEmpty) {
+      try {
+        unawaited(
+          FirebaseCrashlytics.instance
+              .recordError(
+                record.error,
+                record.stackTrace,
+                reason: '${record.loggerName}: ${record.message}',
+              )
+              .catchError((Object _) {}),
+        );
+      } catch (_) {}
+    }
+    // END_CRASHLYTICS
   });
 }
 
@@ -68,7 +95,8 @@ class AppLogger {
   void warning(String message, {Object? error, StackTrace? stackTrace}) =>
       _logger.warning(message, error, stackTrace);
 
-  /// Logs at SEVERE level. Automatically forwarded to Sentry in all modes.
+  /// Logs at SEVERE level. Automatically forwarded to Sentry and Crashlytics in
+  /// all modes.
   void error(String message, {Object? error, StackTrace? stackTrace}) =>
       _logger.severe(message, error, stackTrace);
 }

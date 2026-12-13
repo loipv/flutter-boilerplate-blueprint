@@ -15,23 +15,24 @@ Usage: dart tool/init.dart [options]
 Renames this boilerplate to your app and removes the features you turn off.
 Run it from the repository root, before `make setup`.
 
-  --name <name>           Package name (default: current directory name)
-  --org <org>             Organization, e.g. com.acme (default: com.example)
-  --title <title>         Display name (default: package name in Title Case)
-  --description <text>    Description (default: A new Flutter app)
-  --no-notifications      Remove local notifications
-  --no-posthog            Remove PostHog analytics
-  --no-sentry             Remove Sentry crash reporting
-  --no-firebase-analytics Remove Firebase Analytics
-  --no-functions          Remove Cloud Functions
-  --no-apple              Remove Apple Sign-In
-  --no-google             Remove Google Sign-In
-  --no-anon               Remove anonymous sign-in
-  --no-remote-config      Remove Firebase Remote Config
-  --no-ads                Remove Google AdMob ads
-  --shared-app-id         Staging uses the production bundle/application id
-                          (one store app; see docs/release_guide.md)
-  --yes                   Accept defaults for anything not passed
+  --name <name>            Package name (default: current directory name)
+  --org <org>              Organization, e.g. com.acme (default: com.example)
+  --title <title>          Display name (default: package name in Title Case)
+  --description <text>     Description (default: A new Flutter app)
+  --no-notifications       Remove local notifications
+  --no-posthog             Remove PostHog analytics
+  --no-sentry              Remove Sentry crash reporting
+  --no-firebase-analytics  Remove Firebase Analytics
+  --no-crashlytics         Remove Firebase Crashlytics
+  --no-functions           Remove Cloud Functions
+  --no-apple               Remove Apple Sign-In
+  --no-google              Remove Google Sign-In
+  --no-anon                Remove anonymous sign-in
+  --no-remote-config       Remove Firebase Remote Config
+  --no-ads                 Remove Google AdMob ads
+  --shared-app-id          Staging uses the production bundle/application id
+                           (one store app; see docs/release_guide.md)
+  --yes                    Accept defaults for anything not passed
 ''';
 
 const _featureLabels = {
@@ -39,6 +40,7 @@ const _featureLabels = {
   Feature.posthog: 'PostHog analytics',
   Feature.sentry: 'Sentry crash reporting',
   Feature.firebaseAnalytics: 'Firebase Analytics',
+  Feature.crashlytics: 'Firebase Crashlytics',
   Feature.functions: 'Cloud Functions',
   Feature.apple: 'Apple Sign-In',
   Feature.google: 'Google Sign-In',

@@ -29,6 +29,9 @@ dependencies:
   # BEGIN_FIREBASE_ANALYTICS
   firebase_analytics: ^13.1.0
   # END_FIREBASE_ANALYTICS
+  # BEGIN_CRASHLYTICS
+  firebase_crashlytics: ^6.1.0
+  # END_CRASHLYTICS
   # BEGIN_REMOTE_CONFIG
   firebase_remote_config: ^7.1.0
   # END_REMOTE_CONFIG

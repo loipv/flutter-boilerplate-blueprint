@@ -73,6 +73,7 @@ const Map<Feature, FeatureRule> featureRules = {
   Feature.posthog: FeatureRule(markers: ['POSTHOG']),
   Feature.sentry: FeatureRule(markers: ['SENTRY']),
   Feature.firebaseAnalytics: FeatureRule(markers: ['FIREBASE_ANALYTICS']),
+  Feature.crashlytics: FeatureRule(markers: ['CRASHLYTICS']),
   Feature.functions: FeatureRule(paths: ['functions']),
   Feature.apple: FeatureRule(markers: ['APPLE'], arbKeyPrefixes: ['apple']),
   Feature.google: FeatureRule(markers: ['GOOGLE'], arbKeyPrefixes: ['google']),
