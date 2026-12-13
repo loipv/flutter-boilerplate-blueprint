@@ -140,13 +140,7 @@
   - `setCrashlyticsCollectionEnabled(!kDebugMode)`.
   - `FlutterError.onError = FirebaseCrashlytics.instance.recordFlutterFatalError`.
   - `PlatformDispatcher.instance.onError` records `fatal: true` and returns `true`.
-  - Inside the `SentryFlutter.init` options, nested inside the `SENTRY` block:
-    ```dart
-    // BEGIN_CRASHLYTICS
-    // Crashlytics owns native crashes when both are kept.
-    options.enableNativeCrashHandling = false;
-    // END_CRASHLYTICS
-    ```
+  - Inside the `SentryFlutter.init` options, nested inside the `SENTRY` block: a `CRASHLYTICS` marker block (marker lines on their own lines) holding the comment `// Crashlytics owns native crashes when both are kept.` and `options.enableNativeCrashHandling = false;`.
   - Sentry 10.7 chains the handlers set before it (`flutter_error_integration.dart`, `on_error_integration.dart` keep `_defaultOnError`), so Crashlytics' handlers must be set before `SentryFlutter.init`. They are, because `Firebase.initializeApp` comes first.
 - [ ] **Step 5: Run** `fvm flutter test test/core/utils/app_logger_test.dart`, then the full suite and `make analyze`. Expected: pass.
 - [ ] **Step 6: Commit** `feat(crashlytics): report Flutter, async and logged errors to Crashlytics`.
