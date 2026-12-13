@@ -315,6 +315,7 @@
 			inputFileListPaths = (
 			);
 			inputPaths = (
+				"${TARGET_BUILD_DIR}/${INFOPLIST_PATH}",
 			);
 			name = "Copy GoogleService-Info.plist";
 			outputFileListPaths = (
@@ -323,7 +324,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "if [[ \"${CONFIGURATION}\" == *\"staging\"* ]]; then\n  GOOGLE_SERVICE_INFO=\"${SRCROOT}/config/Staging/GoogleService-Info.plist\"\nelse\n  GOOGLE_SERVICE_INFO=\"${SRCROOT}/config/Production/GoogleService-Info.plist\"\nfi\n\nif [[ ! -f \"${GOOGLE_SERVICE_INFO}\" ]]; then\n  echo \"error: Missing ${GOOGLE_SERVICE_INFO}. Run flutterfire configure and copy the file into ios/config/.\" >&2\n  exit 1\nfi\n\nAPP_DIR=\"${BUILT_PRODUCTS_DIR}/${PRODUCT_NAME}.app\"\nAPP_PLIST=\"${APP_DIR}/Info.plist\"\ncp \"${GOOGLE_SERVICE_INFO}\" \"${APP_DIR}/GoogleService-Info.plist\"\n\nGOOGLE_CLIENT_ID=$(/usr/libexec/PlistBuddy -c \"Print :CLIENT_ID\" \"${GOOGLE_SERVICE_INFO}\")\nGOOGLE_REVERSED_CLIENT_ID=$(/usr/libexec/PlistBuddy -c \"Print :REVERSED_CLIENT_ID\" \"${GOOGLE_SERVICE_INFO}\")\n/usr/libexec/PlistBuddy -c \"Set :GIDClientID ${GOOGLE_CLIENT_ID}\" \"${APP_PLIST}\"\n/usr/libexec/PlistBuddy -c \"Set :CFBundleURLTypes:0:CFBundleURLSchemes:0 ${GOOGLE_REVERSED_CLIENT_ID}\" \"${APP_PLIST}\"\n";
+			shellScript = "if [[ \"${CONFIGURATION}\" == *\"staging\"* ]]; then\n  GOOGLE_SERVICE_INFO=\"${SRCROOT}/config/Staging/GoogleService-Info.plist\"\nelse\n  GOOGLE_SERVICE_INFO=\"${SRCROOT}/config/Production/GoogleService-Info.plist\"\nfi\n\nif [[ ! -f \"${GOOGLE_SERVICE_INFO}\" ]]; then\n  echo \"error: Missing ${GOOGLE_SERVICE_INFO}. Run flutterfire configure and copy the file into ios/config/.\" >&2\n  exit 1\nfi\n\nAPP_DIR=\"${BUILT_PRODUCTS_DIR}/${PRODUCT_NAME}.app\"\nAPP_PLIST=\"${TARGET_BUILD_DIR}/${INFOPLIST_PATH}\"\ncp \"${GOOGLE_SERVICE_INFO}\" \"${APP_DIR}/GoogleService-Info.plist\"\n\nGOOGLE_CLIENT_ID=$(/usr/libexec/PlistBuddy -c \"Print :CLIENT_ID\" \"${GOOGLE_SERVICE_INFO}\")\nGOOGLE_REVERSED_CLIENT_ID=$(/usr/libexec/PlistBuddy -c \"Print :REVERSED_CLIENT_ID\" \"${GOOGLE_SERVICE_INFO}\")\n/usr/libexec/PlistBuddy -c \"Set :GIDClientID ${GOOGLE_CLIENT_ID}\" \"${APP_PLIST}\"\n/usr/libexec/PlistBuddy -c \"Set :CFBundleURLTypes:0:CFBundleURLSchemes:0 ${GOOGLE_REVERSED_CLIENT_ID}\" \"${APP_PLIST}\"\n";
 		};
 		A0D31F0E2F5C4B7A00ADB0B1 /* Set AdMob App ID */ = {
 			isa = PBXShellScriptBuildPhase;
@@ -343,7 +344,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "# Writes ADMOB_APP_ID_IOS into the built Info.plist. Env file: .env.<flavor>,\n# else .env (the first that exists; no fallthrough). Blank keeps Google's\n# sample App ID from Info.plist. The same file rule lives in the Makefile\n# `dart_defines`, android/app/build.gradle.kts and scripts/check_ads_config.dart.\nif [[ \"${CONFIGURATION}\" == *\"staging\"* ]]; then\n  FLAVOR=staging\nelse\n  FLAVOR=production\nfi\n\nENV_FILE=\"${SRCROOT}/../.env.${FLAVOR}\"\nif [[ ! -f \"${ENV_FILE}\" ]]; then\n  ENV_FILE=\"${SRCROOT}/../.env\"\nfi\nif [[ ! -f \"${ENV_FILE}\" ]]; then\n  exit 0\nfi\n\nADMOB_APP_ID=$(grep -E '^[[:space:]]*ADMOB_APP_ID_IOS[[:space:]]*=' \"${ENV_FILE}\" | tail -n 1 | cut -d= -f2- | tr -d ' \\t\\r')\nif [[ -n \"${ADMOB_APP_ID}\" ]]; then\n  /usr/libexec/PlistBuddy -c \"Set :GADApplicationIdentifier ${ADMOB_APP_ID}\" \"${TARGET_BUILD_DIR}/${INFOPLIST_PATH}\"\nfi\n";
+			shellScript = "# Writes ADMOB_APP_ID_IOS into the built Info.plist. Env file: .env.<flavor>,\n# else .env (the first that exists; no fallthrough). Blank keeps Google's\n# sample App ID from Info.plist. The same file rule lives in the Makefile\n# `dart_defines`, android/app/build.gradle.kts and scripts/check_ads_config.dart.\n# The flavor is the configuration suffix (Release-staging -> staging); a\n# configuration without one (Debug, Release, Profile) is production.\nFLAVOR=\"${CONFIGURATION##*-}\"\nif [[ \"${FLAVOR}\" == \"${CONFIGURATION}\" ]]; then\n  FLAVOR=production\nfi\n\nENV_FILE=\"${SRCROOT}/../.env.${FLAVOR}\"\nif [[ ! -f \"${ENV_FILE}\" ]]; then\n  ENV_FILE=\"${SRCROOT}/../.env\"\nfi\nif [[ ! -f \"${ENV_FILE}\" ]]; then\n  exit 0\nfi\n\nenv_value() {\n  grep -E \"^[[:space:]]*$1[[:space:]]*=\" \"${ENV_FILE}\" | tail -n 1 | cut -d= -f2- | tr -d '\\r' | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//'\n}\n\nADMOB_APP_ID=$(env_value ADMOB_APP_ID_IOS)\nif [[ -n \"${ADMOB_APP_ID}\" ]]; then\n  /usr/libexec/PlistBuddy -c \"Set :GADApplicationIdentifier ${ADMOB_APP_ID}\" \"${TARGET_BUILD_DIR}/${INFOPLIST_PATH}\"\nelif [[ \"${FLAVOR}\" == \"production\" && \"${CONFIGURATION}\" == Release* && \"$(env_value ADS_ENABLED)\" == \"true\" ]]; then\n  echo \"warning: ADMOB_APP_ID_IOS is blank in ${ENV_FILE}; this release build ships Google's sample App ID.\"\nfi\n";
 		};
 		3B06AD1E1E4923F5004D2608 /* Thin Binary */ = {
 			isa = PBXShellScriptBuildPhase;

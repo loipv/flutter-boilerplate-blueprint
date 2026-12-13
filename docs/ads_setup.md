@@ -28,9 +28,9 @@ The native build reads `.env.<flavor>`, or `.env` when that file does not exist,
 
 **Android.** `android/app/build.gradle.kts` reads `ADMOB_APP_ID_ANDROID` for each flavor into the `admobAppId` manifest placeholder. It feeds the `com.google.android.gms.ads.APPLICATION_ID` meta-data in `AndroidManifest.xml`.
 
-**iOS.** The Runner build phase "Set AdMob App ID" writes `ADMOB_APP_ID_IOS` into `GADApplicationIdentifier` of the built `Info.plist`. The flavor comes from the build configuration name: a name containing `staging` reads `.env.staging`, every other reads `.env.production`. `Info.plist` itself holds Google's sample App ID as the default.
+**iOS.** The Runner build phase "Set AdMob App ID" writes `ADMOB_APP_ID_IOS` into `GADApplicationIdentifier` of the built `Info.plist`. The flavor is the suffix of the build configuration name (`Release-staging` reads `.env.staging`); a configuration without one (`Debug`, `Release`, `Profile`) reads `.env.production`. `Info.plist` itself holds Google's sample App ID as the default.
 
-Set at least the production App IDs. The release guard fails while `.env.production` has a blank or sample App ID.
+Set at least the production App IDs. The release guard fails while `.env.production` has a blank or sample App ID. A production release build started without `make` (Xcode Organizer, CI) skips the guard, so when `ADS_ENABLED=true` and the App ID is blank, the build itself prints a warning that it ships the sample ID.
 
 `Info.plist` also holds `SKAdNetworkItems`, a 50-entry snapshot of Google's list. Refresh it from the "SKAdNetwork" step of Google's [iOS quick start](https://developers.google.com/admob/ios/quick-start) before each release.
 

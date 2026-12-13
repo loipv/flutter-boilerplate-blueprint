@@ -1,7 +1,9 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../tool/src/app_id.dart';
 import '../../tool/src/plan.dart';
 
 void main() {
@@ -23,6 +25,25 @@ void main() {
         '\t\t\t\t9705A1C41CF9048500538489 /* Embed Frameworks */,\n'
         '\t\t3B06AD1E1E4923F5004D2608 /* Thin Binary */ = {\n',
       );
+    });
+
+    test('Given the committed pbxproj, When dropped, Then only the AdMob '
+        'phase block and its buildPhases entry are removed', () {
+      const phase = 'A0D31F0E2F5C4B7A00ADB0B1 /* Set AdMob App ID */';
+      final lines = File(pbxprojPath).readAsLinesSync();
+      final start = lines.indexOf('\t\t$phase = {');
+      expect(start, isNot(-1));
+      final end = lines.indexOf('\t\t};', start);
+      final kept = [
+        for (var i = 0; i < lines.length; i++)
+          if ((i < start || i > end) && lines[i] != '\t\t\t\t$phase,') lines[i],
+      ];
+      expect(kept.length, lines.length - (end - start + 1) - 1);
+
+      final dropped = dropAdmobPhase(lines.join('\n'));
+
+      expect(dropped, kept.join('\n'));
+      expect(dropped, isNot(contains('A0D31F0E2F5C4B7A00ADB0B1')));
     });
 
     test('Given no AdMob phase, When dropped, Then text is unchanged', () {

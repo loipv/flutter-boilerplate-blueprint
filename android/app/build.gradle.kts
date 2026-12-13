@@ -8,24 +8,42 @@ plugins {
 }
 
 // BEGIN_ADS
-// The AdMob App ID of [flavor]: ADMOB_APP_ID_ANDROID from .env.<flavor>, else
-// .env (the first file that exists; no fallthrough), else Google's sample ID.
-// The same file rule lives in the Makefile `dart_defines`, the "Set AdMob App
-// ID" phase in ios/Runner.xcodeproj/project.pbxproj and
-// scripts/check_ads_config.dart.
-fun admobAppId(flavor: String): String {
-    val sampleId = "ca-app-pub-3940256099942544~3347511713"
+// The value of [key] in .env.<flavor>, else .env (the first file that exists;
+// no fallthrough), or null. The same file rule lives in the Makefile
+// `dart_defines`, the "Set AdMob App ID" phase in
+// ios/Runner.xcodeproj/project.pbxproj and scripts/check_ads_config.dart.
+fun envValue(flavor: String, key: String): String? {
     val text = listOf("../.env.$flavor", "../.env")
         .map { providers.fileContents(rootProject.layout.projectDirectory.file(it)).asText }
         .firstOrNull { it.isPresent }
-        ?.get() ?: return sampleId
-    val value = text.lineSequence()
+        ?.get() ?: return null
+    return text.lineSequence()
         .map { it.trim() }
         .filter { it.isNotEmpty() && !it.startsWith("#") && it.indexOf('=') > 0 }
         .map { it.substringBefore('=').trim() to it.substringAfter('=').trim() }
-        .lastOrNull { it.first == "ADMOB_APP_ID_ANDROID" }
+        .lastOrNull { it.first == key }
         ?.second
-    return if (value.isNullOrEmpty()) sampleId else value
+}
+
+// The AdMob App ID of [flavor]: ADMOB_APP_ID_ANDROID, else Google's sample ID.
+fun admobAppId(flavor: String): String {
+    val value = envValue(flavor, "ADMOB_APP_ID_ANDROID")
+    return if (value.isNullOrEmpty()) "ca-app-pub-3940256099942544~3347511713" else value
+}
+
+// A production release build with ads on and no App ID ships the sample ID:
+// warn when it runs, however it was started.
+if (envValue("production", "ADS_ENABLED") == "true" &&
+    envValue("production", "ADMOB_APP_ID_ANDROID").isNullOrEmpty()
+) {
+    tasks.matching { it.name == "preProductionReleaseBuild" }.configureEach {
+        doFirst {
+            logger.warn(
+                "warning: ADMOB_APP_ID_ANDROID is blank in the production env file; " +
+                    "this release build ships Google's sample App ID.",
+            )
+        }
+    }
 }
 // END_ADS
 
