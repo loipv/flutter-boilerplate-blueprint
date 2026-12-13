@@ -229,6 +229,7 @@
 				A0D31F0E2F5C4B7A00ADB0B1 /* Set AdMob App ID */,
 				9705A1C41CF9048500538489 /* Embed Frameworks */,
 				3B06AD1E1E4923F5004D2608 /* Thin Binary */,
+				C4A5B1E02F5C4B7A00C4A5B1 /* Upload Crashlytics Symbols */,
 			);
 			buildRules = (
 			);
@@ -376,6 +377,31 @@
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
 			shellScript = "/bin/sh \"$FLUTTER_ROOT/packages/flutter_tools/bin/xcode_backend.sh\" build";
+		};
+		C4A5B1E02F5C4B7A00C4A5B1 /* Upload Crashlytics Symbols */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}",
+				"${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}/Contents/Resources/DWARF/${PRODUCT_NAME}",
+				"${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}/Contents/Info.plist",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/GoogleService-Info.plist",
+				"$(TARGET_BUILD_DIR)/$(EXECUTABLE_PATH)",
+				"$(BUILT_PRODUCTS_DIR)/$(INFOPLIST_PATH)",
+			);
+			name = "Upload Crashlytics Symbols";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "# Uploads the dSYMs to Crashlytics. The run script ships with the Firebase\n# SDK: from Swift Package Manager (Flutter's default), else from CocoaPods.\n# It runs after \"Copy GoogleService-Info.plist\", which puts the flavor's\n# plist in the bundle.\nCRASHLYTICS_RUN=\"${BUILD_DIR%/Build/*}/SourcePackages/checkouts/firebase-ios-sdk/Crashlytics/run\"\nif [[ ! -f \"${CRASHLYTICS_RUN}\" ]]; then\n  CRASHLYTICS_RUN=\"${PODS_ROOT}/FirebaseCrashlytics/run\"\nfi\nif [[ ! -f \"${CRASHLYTICS_RUN}\" ]]; then\n  echo \"error: Missing the Crashlytics run script. Run flutter pub get, then build again.\" >&2\n  exit 1\nfi\n\"${CRASHLYTICS_RUN}\"\n";
 		};
 		CC07650942F34BA5494B5828 /* [CP] Check Pods Manifest.lock */ = {
 			isa = PBXShellScriptBuildPhase;

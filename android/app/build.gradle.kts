@@ -3,6 +3,9 @@ plugins {
     // START: FlutterFire Configuration
     id("com.google.gms.google-services")
     // END: FlutterFire Configuration
+    // BEGIN_CRASHLYTICS
+    id("com.google.firebase.crashlytics")
+    // END_CRASHLYTICS
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
@@ -113,6 +116,13 @@ android {
             } else {
                 signingConfigs.getByName("debug")
             }
+            // BEGIN_CRASHLYTICS
+            // Uploads the NDK symbols (Flutter engine and plugins) so native
+            // crashes symbolicate in Crashlytics.
+            configure<com.google.firebase.crashlytics.buildtools.gradle.CrashlyticsExtension> {
+                nativeSymbolUploadEnabled = true
+            }
+            // END_CRASHLYTICS
         }
     }
 }
@@ -129,4 +139,10 @@ flutter {
 
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
+    // BEGIN_CRASHLYTICS
+    // Native (NDK) crash reporting. The BoM is the FirebaseSDKVersion of
+    // firebase_core, the one firebase_crashlytics builds against.
+    implementation(platform("com.google.firebase:firebase-bom:35.2.0"))
+    implementation("com.google.firebase:firebase-crashlytics-ndk")
+    // END_CRASHLYTICS
 }
