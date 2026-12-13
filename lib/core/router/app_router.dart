@@ -1,15 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-// BEGIN_POSTHOG
-import 'package:posthog_flutter/posthog_flutter.dart';
-// END_POSTHOG
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 // BEGIN_SENTRY
 import 'package:sentry_flutter/sentry_flutter.dart';
 // END_SENTRY
+import 'package:blueprint_app/core/data/app_analytics_repository.dart';
 import 'package:blueprint_app/core/presentation/main_scaffold.dart';
 import 'package:blueprint_app/core/presentation/splash_screen.dart';
+import 'package:blueprint_app/core/router/analytics_route_observer.dart';
 import 'package:blueprint_app/core/utils/app_logger.dart';
 import 'package:blueprint_app/features/auth/application/auth_controller.dart';
 import 'package:blueprint_app/features/home/presentation/home_screen.dart';
@@ -58,9 +57,7 @@ GoRouter router(Ref ref) {
       // BEGIN_SENTRY
       SentryNavigatorObserver(),
       // END_SENTRY
-      // BEGIN_POSTHOG
-      PosthogObserver(),
-      // END_POSTHOG
+      AnalyticsRouteObserver(ref.read(analyticsRepositoryProvider)),
     ],
     redirect: (context, state) {
       final authState = ref.read(

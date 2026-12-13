@@ -5,14 +5,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
-// BEGIN_POSTHOG
-import 'package:posthog_flutter/posthog_flutter.dart';
-// END_POSTHOG
 // BEGIN_SENTRY
 import 'package:sentry_flutter/sentry_flutter.dart';
 // END_SENTRY
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:blueprint_app/core/constants/app_constants.dart';
+import 'package:blueprint_app/core/data/app_analytics_repository.dart';
+import 'package:blueprint_app/core/router/analytics_route_observer.dart';
 import 'package:blueprint_app/core/router/app_router.dart';
 import 'package:blueprint_app/features/auth/data/firebase_auth_repository.dart';
 import 'package:blueprint_app/features/auth/domain/user_entity.dart';
@@ -22,9 +21,12 @@ import 'package:blueprint_app/l10n/generated/app_localizations.dart';
 
 import '../../helpers/mocks.dart';
 
+class _MockAnalyticsRepository extends Mock implements AppAnalyticsRepository {}
+
 void main() {
   late MockAuthRepository authRepo;
   late MockUserRepository userRepo;
+  late _MockAnalyticsRepository analyticsRepo;
   late StreamController<UserEntity?> authStates;
 
   const user = UserEntity(id: 'u1', displayName: 'Ada');
@@ -32,6 +34,8 @@ void main() {
   setUp(() {
     authRepo = MockAuthRepository();
     userRepo = MockUserRepository();
+    analyticsRepo = _MockAnalyticsRepository();
+    when(() => analyticsRepo.captureScreen(any())).thenAnswer((_) async {});
     authStates = StreamController<UserEntity?>();
     // Not awaited: close() only completes once a listener drains the stream.
     addTearDown(() => unawaited(authStates.close()));
@@ -58,6 +62,7 @@ void main() {
       overrides: [
         authRepositoryProvider.overrideWithValue(authRepo),
         userRepositoryProvider.overrideWithValue(userRepo),
+        analyticsRepositoryProvider.overrideWithValue(analyticsRepo),
       ],
     );
     addTearDown(container.dispose);
@@ -259,9 +264,8 @@ void main() {
     );
     // END_SENTRY
 
-    // BEGIN_POSTHOG
     testWidgets(
-      'Given the router, When it is built, Then the root navigator reports screens to PostHog',
+      'Given the router, When it is built, Then the root navigator reports screens to analytics',
       (tester) async {
         await pumpRouter(tester, emitAuth: false);
 
@@ -269,11 +273,10 @@ void main() {
           tester
               .widget<Navigator>(find.byType(Navigator).first)
               .observers
-              .whereType<PosthogObserver>(),
+              .whereType<AnalyticsRouteObserver>(),
           hasLength(1),
         );
       },
     );
-    // END_POSTHOG
   });
 }

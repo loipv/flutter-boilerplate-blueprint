@@ -69,9 +69,6 @@ fvm flutter test test/features/auth/application/auth_controller_test.dart
 ```
 
 `test/flutter_test_config.dart` runs before every test file. It sets empty `SharedPreferences` mock values.
-<!-- BEGIN_POSTHOG -->
-It also answers the `posthog_flutter` method channel, so widget tests that pump the router never hit `MissingPluginException`.
-<!-- END_POSTHOG -->
 
 ## Mocking with Mocktail
 
