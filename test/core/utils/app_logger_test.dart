@@ -8,6 +8,7 @@ void main() {
       'Given Firebase is not initialized, When AppLogger.error is called with '
       'an error, Then it does not throw',
       () async {
+        // Guards against throwing only, not against forwarding.
         initLogging();
 
         expect(
