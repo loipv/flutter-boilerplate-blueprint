@@ -3,7 +3,8 @@
 /// Implementations must never receive or transmit PII (e.g. Firebase Auth UIDs).
 /// All tracking is anonymous by design.
 ///
-/// The concrete implementation lives in `core/data/posthog_analytics_repository.dart`.
+/// `core/data/app_analytics_repository.dart` fans calls out to one
+/// implementation per vendor (e.g. `core/data/posthog_analytics_repository.dart`).
 abstract class AnalyticsRepository {
   /// Fires a named event with optional anonymous properties.
   /// [properties] must contain ONLY non-PII data.

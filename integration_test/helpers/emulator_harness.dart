@@ -14,7 +14,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 // END_NOTIFICATIONS
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 import 'package:blueprint_app/app.dart';
-import 'package:blueprint_app/core/data/posthog_analytics_repository.dart';
+import 'package:blueprint_app/core/data/app_analytics_repository.dart';
 // BEGIN_NOTIFICATIONS
 import 'package:blueprint_app/core/services/notification_service.dart';
 // END_NOTIFICATIONS
@@ -92,7 +92,7 @@ Future<void> _delete(Uri uri) async {
 /// notifications) replaced by no-ops. Callers wait for the screen they expect
 /// with [pumpUntilFound].
 Future<void> pumpTestApp(WidgetTester tester, FirebaseApp app) async {
-  final analytics = _NoopAnalyticsRepository();
+  final analytics = AppAnalyticsRepository(const []);
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
@@ -132,22 +132,6 @@ Future<void> pumpUntilFound(
     if (finder.evaluate().isNotEmpty) return;
   }
   throw TestFailure('Timed out after $timeout waiting for $finder');
-}
-
-// analyticsRepositoryProvider exposes the concrete PostHog type, so the no-op
-// implements it (and through it, AnalyticsRepository).
-class _NoopAnalyticsRepository implements PostHogAnalyticsRepository {
-  @override
-  Future<void> captureEvent(
-    String eventName, {
-    Map<String, Object>? properties,
-  }) async {}
-
-  @override
-  Future<void> captureScreen(String screenName) async {}
-
-  @override
-  Future<void> reset() async {}
 }
 
 // BEGIN_NOTIFICATIONS

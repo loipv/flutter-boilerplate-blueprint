@@ -7,7 +7,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
-import 'package:blueprint_app/core/data/posthog_analytics_repository.dart';
+import 'package:blueprint_app/core/data/app_analytics_repository.dart';
 import 'package:blueprint_app/core/domain/analytics_repository.dart';
 import 'package:blueprint_app/core/errors/failure.dart';
 import 'package:blueprint_app/core/utils/app_logger.dart';

@@ -1,23 +1,15 @@
 import 'package:flutter_test/flutter_test.dart';
-// BEGIN_POSTHOG
 import 'package:mocktail/mocktail.dart';
 import 'package:posthog_flutter/posthog_flutter.dart';
-// END_POSTHOG
 import 'package:blueprint_app/core/data/posthog_analytics_repository.dart';
 
-// BEGIN_POSTHOG
 class MockPosthog extends Mock implements Posthog {}
 
-// END_POSTHOG
-
 void main() {
-  // BEGIN_POSTHOG
   late MockPosthog posthog;
-  // END_POSTHOG
   late PostHogAnalyticsRepository repository;
 
   setUp(() {
-    // BEGIN_POSTHOG
     posthog = MockPosthog();
     when(
       () => posthog.capture(
@@ -28,26 +20,9 @@ void main() {
     when(() => posthog.screen(screenName: any(named: 'screenName')))
         .thenAnswer((_) async {});
     when(() => posthog.reset()).thenAnswer((_) async {});
-    // END_POSTHOG
-    repository = PostHogAnalyticsRepository(
-      // BEGIN_POSTHOG
-      posthog,
-      // END_POSTHOG
-    );
+    repository = PostHogAnalyticsRepository(posthog);
   });
 
-  group('analytics calls', () {
-    test(
-      'Given the repository, When capturing and resetting, Then they complete',
-      () async {
-        await repository.captureEvent('e', properties: {'k': 'v'});
-        await expectLater(repository.captureScreen('Home'), completes);
-        await expectLater(repository.reset(), completes);
-      },
-    );
-  });
-
-  // BEGIN_POSTHOG
   group('captureEvent', () {
     test(
       'Given properties, When called, Then Posthog.capture is used',
@@ -102,5 +77,4 @@ void main() {
       await expectLater(repository.reset(), completes);
     });
   });
-  // END_POSTHOG
 }

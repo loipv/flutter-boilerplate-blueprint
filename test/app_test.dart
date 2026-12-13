@@ -13,7 +13,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:blueprint_app/app.dart';
 import 'package:blueprint_app/core/constants/app_constants.dart';
 import 'package:blueprint_app/core/l10n/app_localizations_provider.dart';
-import 'package:blueprint_app/core/data/posthog_analytics_repository.dart';
+import 'package:blueprint_app/core/data/app_analytics_repository.dart';
 // BEGIN_NOTIFICATIONS
 import 'package:blueprint_app/core/services/notification_service.dart';
 // END_NOTIFICATIONS
@@ -28,10 +28,7 @@ import 'package:blueprint_app/l10n/generated/app_localizations.dart';
 
 import 'helpers/fakes.dart';
 
-// analyticsRepositoryProvider exposes the concrete PostHog type, so the mock
-// implements it (and through it, AnalyticsRepository).
-class _MockAnalyticsRepository extends Mock
-    implements PostHogAnalyticsRepository {}
+class _MockAnalyticsRepository extends Mock implements AppAnalyticsRepository {}
 
 // BEGIN_NOTIFICATIONS
 class _MockNotificationService extends Mock implements NotificationService {}
