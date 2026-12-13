@@ -7,6 +7,10 @@ import 'package:blueprint_app/core/domain/analytics_repository.dart';
 import 'package:blueprint_app/core/data/posthog_analytics_repository.dart';
 
 // END_POSTHOG
+// BEGIN_FIREBASE_ANALYTICS
+import 'package:blueprint_app/core/data/firebase_analytics_repository.dart';
+
+// END_FIREBASE_ANALYTICS
 
 class _MockVendor extends Mock implements AnalyticsRepository {}
 
@@ -101,6 +105,9 @@ void main() {
       // BEGIN_POSTHOG
       isA<PostHogAnalyticsRepository>(),
       // END_POSTHOG
+      // BEGIN_FIREBASE_ANALYTICS
+      isA<FirebaseAnalyticsRepository>(),
+      // END_FIREBASE_ANALYTICS
     ]);
   });
 }

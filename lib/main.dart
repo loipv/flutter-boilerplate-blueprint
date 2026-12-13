@@ -1,4 +1,7 @@
 import 'package:firebase_app_check/firebase_app_check.dart';
+// BEGIN_FIREBASE_ANALYTICS
+import 'package:firebase_analytics/firebase_analytics.dart';
+// END_FIREBASE_ANALYTICS
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
@@ -63,8 +66,9 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   // The flavor picks the environment, so bundle id and config cannot diverge.
   final env = AppEnv.fromFlavor(appFlavor);
-  // Debug-build diagnostics (SDK logs, PostHog opt-out) for this environment.
-  // Unused only when both PostHog and Sentry are removed.
+  // Debug-build diagnostics (SDK logs, PostHog opt-out, Firebase Analytics
+  // collection off) for this environment. Unused only when PostHog, Sentry and
+  // Firebase Analytics are all removed.
   // ignore: unused_local_variable
   final verboseSdks = kDebugMode && env.verboseSdksInDebug;
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
@@ -120,6 +124,9 @@ Future<void> main() async {
             appGroupId: firebaseOptions.appGroupId,
           ),
   );
+  // BEGIN_FIREBASE_ANALYTICS
+  await FirebaseAnalytics.instance.setAnalyticsCollectionEnabled(!verboseSdks);
+  // END_FIREBASE_ANALYTICS
 
   // BEGIN_GOOGLE
   const googleServerClientId = String.fromEnvironment(

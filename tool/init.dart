@@ -22,6 +22,7 @@ Run it from the repository root, before `make setup`.
   --no-notifications      Remove local notifications
   --no-posthog            Remove PostHog analytics
   --no-sentry             Remove Sentry crash reporting
+  --no-firebase-analytics Remove Firebase Analytics
   --no-functions          Remove Cloud Functions
   --no-apple              Remove Apple Sign-In
   --no-google             Remove Google Sign-In
@@ -37,6 +38,7 @@ const _featureLabels = {
   Feature.notifications: 'local notifications',
   Feature.posthog: 'PostHog analytics',
   Feature.sentry: 'Sentry crash reporting',
+  Feature.firebaseAnalytics: 'Firebase Analytics',
   Feature.functions: 'Cloud Functions',
   Feature.apple: 'Apple Sign-In',
   Feature.google: 'Google Sign-In',

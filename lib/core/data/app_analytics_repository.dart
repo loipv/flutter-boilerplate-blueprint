@@ -5,6 +5,9 @@ import 'package:blueprint_app/core/utils/app_logger.dart';
 // BEGIN_POSTHOG
 import 'package:blueprint_app/core/data/posthog_analytics_repository.dart';
 // END_POSTHOG
+// BEGIN_FIREBASE_ANALYTICS
+import 'package:blueprint_app/core/data/firebase_analytics_repository.dart';
+// END_FIREBASE_ANALYTICS
 
 part 'app_analytics_repository.g.dart';
 
@@ -64,5 +67,8 @@ AppAnalyticsRepository analyticsRepository(Ref ref) {
     // BEGIN_POSTHOG
     PostHogAnalyticsRepository(),
     // END_POSTHOG
+    // BEGIN_FIREBASE_ANALYTICS
+    FirebaseAnalyticsRepository(),
+    // END_FIREBASE_ANALYTICS
   ]);
 }
