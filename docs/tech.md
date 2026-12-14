@@ -225,7 +225,7 @@ PostHog surveys and its reporting of the resolved app language need PostHog's ow
 Crash reporting has no abstraction: each reporter is wired directly in `main.dart` and in `initLogging` (`core/utils/app_logger.dart`).
 
 <!-- BEGIN_FIREBASE_ANALYTICS -->
-Firebase Analytics never collects the advertising ID (an Android manifest flag; on iOS the variant without ad-ID support, selected by the `FIREBASE_ANALYTICS_WITHOUT_ADID` variable under Swift Package Manager, which `make` exports). Builds started from Xcode, such as an Organizer archive, need that variable in Xcode's environment. Collection is off in staging debug runs.
+Firebase Analytics never collects the advertising ID (an Android manifest flag; on iOS the variant without ad-ID support, selected by the `FIREBASE_ANALYTICS_WITHOUT_ADID` variable under Swift Package Manager, which `make` exports). Builds started from Xcode, such as an Organizer archive, need that variable in Xcode's environment, and a machine that built before the variable was set may need its Xcode caches cleared (see `docs/release_guide.md`). Collection is off in staging debug runs.
 <!-- END_FIREBASE_ANALYTICS -->
 <!-- BEGIN_CRASHLYTICS -->
 Crashlytics collection is off in debug builds. It handles Flutter and async fatal errors, and `AppLogger.error` goes to it as non-fatal. Release symbols are uploaded with `make upload-symbols-staging` / `make upload-symbols-prod` (see `docs/release_guide.md`).
