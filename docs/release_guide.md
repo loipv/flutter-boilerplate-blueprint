@@ -599,6 +599,12 @@ Short version for updates: **bump version → preflight → build → upload →
 ```
 [ ] Release build tested on physical Android device
 [ ] Google Sign-In verified (Firebase SHA fingerprints correct, see android_signing.md)
+<!-- BEGIN_CRASHLYTICS -->
+[ ] Test crash visible in the Crashlytics dashboard with a readable trace
+<!-- END_CRASHLYTICS -->
+<!-- BEGIN_FIREBASE_ANALYTICS -->
+[ ] Events visible in DebugView
+<!-- END_FIREBASE_ANALYTICS -->
 [ ] App icon (512x512 PNG)
 [ ] Feature graphic (1024x500)
 [ ] At least 2 phone screenshots
