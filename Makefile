@@ -174,19 +174,18 @@ build-prod-aab: $(RELEASE_CHECKS)
 # APP_ID defaults to the sole client of the flavor's google-services.json.
 # Gradle gets none of the flags flutter build passed, so it would recompile
 # the Dart code; -x skips that and reuses the last build's native libraries.
-upload-symbols-staging:
+upload-symbols-staging: SYMBOLS_FLAVOR = staging
+upload-symbols-staging: SYMBOLS_DIR = build/app/outputs/symbols-staging
+upload-symbols-staging: GRADLE_FLAVOR = Staging
+upload-symbols-prod: SYMBOLS_FLAVOR = production
+upload-symbols-prod: SYMBOLS_DIR = build/app/outputs/symbols
+upload-symbols-prod: GRADLE_FLAVOR = Production
+upload-symbols-staging upload-symbols-prod:
 	@APP_ID="$(APP_ID)"; \
-	if [ -z "$$APP_ID" ]; then APP_ID=$$($(FLUTTER:flutter=dart) scripts/crashlytics_app_id.dart android/app/src/staging/google-services.json) || exit 1; fi; \
-	firebase crashlytics:symbols:upload --app="$$APP_ID" build/app/outputs/symbols-staging && \
-	cd android && ./gradlew app:uploadCrashlyticsSymbolFileStagingRelease \
-	  -x app:compileFlutterBuildStagingRelease
-
-upload-symbols-prod:
-	@APP_ID="$(APP_ID)"; \
-	if [ -z "$$APP_ID" ]; then APP_ID=$$($(FLUTTER:flutter=dart) scripts/crashlytics_app_id.dart android/app/src/production/google-services.json) || exit 1; fi; \
-	firebase crashlytics:symbols:upload --app="$$APP_ID" build/app/outputs/symbols && \
-	cd android && ./gradlew app:uploadCrashlyticsSymbolFileProductionRelease \
-	  -x app:compileFlutterBuildProductionRelease
+	if [ -z "$$APP_ID" ]; then APP_ID=$$($(FLUTTER:flutter=dart) scripts/crashlytics_app_id.dart android/app/src/$(SYMBOLS_FLAVOR)/google-services.json) || exit 1; fi; \
+	firebase crashlytics:symbols:upload --app="$$APP_ID" $(SYMBOLS_DIR) && \
+	cd android && ./gradlew app:uploadCrashlyticsSymbolFile$(GRADLE_FLAVOR)Release \
+	  -x app:compileFlutterBuild$(GRADLE_FLAVOR)Release
 # END_CRASHLYTICS
 
 # Formats the Dart source folders only; `format .` would also walk build/.
