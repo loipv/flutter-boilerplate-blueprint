@@ -27,8 +27,7 @@ import 'package:blueprint_app/l10n/generated/app_localizations.dart';
 // END_NOTIFICATIONS
 
 import 'helpers/fakes.dart';
-
-class _MockAnalyticsRepository extends Mock implements AppAnalyticsRepository {}
+import 'helpers/mocks.dart';
 
 // BEGIN_NOTIFICATIONS
 class _MockNotificationService extends Mock implements NotificationService {}
@@ -54,7 +53,7 @@ void main() {
   // END_NOTIFICATIONS
 
   late FakeUserRepository userRepo;
-  late _MockAnalyticsRepository analytics;
+  late MockAnalyticsRepository analytics;
   // BEGIN_NOTIFICATIONS
   late _MockNotificationService notifications;
   // END_NOTIFICATIONS
@@ -62,7 +61,7 @@ void main() {
   setUp(() {
     userRepo = FakeUserRepository();
 
-    analytics = _MockAnalyticsRepository();
+    analytics = MockAnalyticsRepository();
     when(
       () => analytics.captureEvent(any(), properties: any(named: 'properties')),
     ).thenAnswer((_) async {});

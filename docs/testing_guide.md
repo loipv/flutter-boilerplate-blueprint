@@ -85,6 +85,8 @@ class MockUserRepository extends Mock implements FirebaseUserRepository {}
 
 The mocks implement the concrete `Firebase*Repository` classes because the repository providers are typed to them; tests inject them with `authRepositoryProvider.overrideWithValue(...)` and `userRepositoryProvider.overrideWithValue(...)`.
 
+`analyticsRepositoryProvider` is typed to `AppAnalyticsRepository`, the class that fans each call out to the kept vendors. A test that checks analytics calls overrides it with `analyticsRepositoryProvider.overrideWithValue(MockAnalyticsRepository())` (from `test/helpers/mocks.dart`); a test that only needs analytics silenced overrides it with `AppAnalyticsRepository(const [])`, which has no vendors and does nothing. Without an override the provider builds the real vendors, which call their SDKs.
+
 Two working examples ship with the repo:
 
 - `test/features/auth/application/auth_controller_test.dart`
@@ -418,7 +420,7 @@ The staging flavor does not build without its native Firebase config: the Androi
 The tests never call `main()` and never touch the default Firebase app, which the native SDKs configure from the staging config files. `setUpEmulators()` initializes a named app (`integration`) with `demo-test` options and points its Auth and Firestore at the emulators before anything uses them. `pumpTestApp()` then overrides the auth, user, analytics and notification providers so the app runs on that named app. This means:
 
 - Every call stays on the local emulators, whatever config the staging files hold, so no credentials are needed.
-- App Check, analytics, Sentry and background work, which `main()` starts, are not started.
+- App Check, analytics, crash reporting and background work, which `main()` starts, are not started.
 - `resetEmulators()` clears all Auth accounts and Firestore documents before each test through the emulators' REST API.
 
 ### Not Automated

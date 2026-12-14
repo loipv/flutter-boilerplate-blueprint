@@ -21,12 +21,10 @@ import 'package:blueprint_app/l10n/generated/app_localizations.dart';
 
 import '../../helpers/mocks.dart';
 
-class _MockAnalyticsRepository extends Mock implements AppAnalyticsRepository {}
-
 void main() {
   late MockAuthRepository authRepo;
   late MockUserRepository userRepo;
-  late _MockAnalyticsRepository analyticsRepo;
+  late MockAnalyticsRepository analyticsRepo;
   late StreamController<UserEntity?> authStates;
 
   const user = UserEntity(id: 'u1', displayName: 'Ada');
@@ -34,7 +32,7 @@ void main() {
   setUp(() {
     authRepo = MockAuthRepository();
     userRepo = MockUserRepository();
-    analyticsRepo = _MockAnalyticsRepository();
+    analyticsRepo = MockAnalyticsRepository();
     when(() => analyticsRepo.captureScreen(any())).thenAnswer((_) async {});
     authStates = StreamController<UserEntity?>();
     // Not awaited: close() only completes once a listener drains the stream.
