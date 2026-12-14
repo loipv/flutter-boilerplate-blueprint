@@ -16,12 +16,12 @@ import 'package:sentry_flutter/sentry_flutter.dart';
 /// Initialise the root logging listener. Call once in `main()` before
 /// any crash reporter is started.
 ///
-/// - DEBUG: console output + DevTools + forwarding to the crash reporters
-/// - RELEASE: console silenced; only SEVERE (AppLogger.error) is forwarded to
-///   the crash reporters
+/// - DEBUG: console output + DevTools
+/// - RELEASE: console silenced
 ///
-/// Each crash reporter has its own block in the listener below; removing a
-/// reporter means deleting its block and its imports.
+/// In both modes SEVERE (AppLogger.error) records with an error are forwarded
+/// to whatever crash reporters the app includes, each in its own block in the
+/// listener below.
 void initLogging() {
   Logger.root.level = kReleaseMode ? Level.SEVERE : Level.ALL;
 
@@ -57,19 +57,21 @@ void initLogging() {
     // Forward SEVERE as a non-fatal. Runs before Firebase.initializeApp too,
     // so skip until it is ready. A failure is swallowed: logging from inside
     // this listener would re-enter the stream (Bad state) and loop at SEVERE.
-    if (record.level >= Level.SEVERE &&
-        record.error != null &&
-        Firebase.apps.isNotEmpty) {
+    // The record was already printed above, so Crashlytics does not print it.
+    if (record.level >= Level.SEVERE && record.error != null) {
       try {
-        unawaited(
-          FirebaseCrashlytics.instance
-              .recordError(
-                record.error,
-                record.stackTrace,
-                reason: '${record.loggerName}: ${record.message}',
-              )
-              .catchError((Object _) {}),
-        );
+        if (Firebase.apps.isNotEmpty) {
+          unawaited(
+            FirebaseCrashlytics.instance
+                .recordError(
+                  record.error,
+                  record.stackTrace,
+                  reason: '${record.loggerName}: ${record.message}',
+                  printDetails: false,
+                )
+                .catchError((Object _) {}),
+          );
+        }
       } catch (_) {}
     }
     // END_CRASHLYTICS
@@ -96,8 +98,8 @@ class AppLogger {
   void warning(String message, {Object? error, StackTrace? stackTrace}) =>
       _logger.warning(message, error, stackTrace);
 
-  /// Logs at SEVERE level. Automatically forwarded to the crash reporters the
-  /// app includes in all modes.
+  /// Logs at SEVERE level. With an [error], forwarded in all modes to
+  /// whatever crash reporters the app includes.
   void error(String message, {Object? error, StackTrace? stackTrace}) =>
       _logger.severe(message, error, stackTrace);
 }
