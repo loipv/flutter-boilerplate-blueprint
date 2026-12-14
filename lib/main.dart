@@ -1,3 +1,7 @@
+// BEGIN_CRASHLYTICS
+import 'dart:async';
+
+// END_CRASHLYTICS
 import 'package:firebase_app_check/firebase_app_check.dart';
 // BEGIN_FIREBASE_ANALYTICS
 import 'package:firebase_analytics/firebase_analytics.dart';
@@ -128,18 +132,45 @@ Future<void> main() async {
           ),
   );
   // BEGIN_CRASHLYTICS
+  // A failed platform call must not stop the app from starting.
+  try {
+    await FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(
+      !kDebugMode,
+    );
+  } catch (e, st) {
+    const AppLogger('main').warning(
+      'Crashlytics collection setting failed',
+      error: e,
+      stackTrace: st,
+    );
+  }
   // Set before SentryFlutter.init: Sentry chains the handlers it finds.
-  await FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(
-    !kDebugMode,
+  // A failed report is swallowed: its rejected future would otherwise reach
+  // PlatformDispatcher.onError again and loop.
+  FlutterError.onError = (details) => unawaited(
+    FirebaseCrashlytics.instance
+        .recordFlutterFatalError(details)
+        .catchError((Object _) {}),
   );
-  FlutterError.onError = FirebaseCrashlytics.instance.recordFlutterFatalError;
   PlatformDispatcher.instance.onError = (error, stack) {
-    FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
+    unawaited(
+      FirebaseCrashlytics.instance
+          .recordError(error, stack, fatal: true)
+          .catchError((Object _) {}),
+    );
     return true;
   };
   // END_CRASHLYTICS
   // BEGIN_FIREBASE_ANALYTICS
-  await FirebaseAnalytics.instance.setAnalyticsCollectionEnabled(!verboseSdks);
+  try {
+    await FirebaseAnalytics.instance.setAnalyticsCollectionEnabled(
+      !verboseSdks,
+    );
+  } catch (e, st) {
+    const AppLogger(
+      'main',
+    ).warning('Analytics collection setting failed', error: e, stackTrace: st);
+  }
   // END_FIREBASE_ANALYTICS
 
   // BEGIN_GOOGLE
