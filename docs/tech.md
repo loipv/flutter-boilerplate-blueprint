@@ -217,6 +217,10 @@ Never use `print()` or `debugPrint()`.
 ## Analytics and Crash Reporting
 
 Analytics goes through `AnalyticsRepository`. `AppAnalyticsRepository` (always present) forwards each call to every vendor the app includes, one file per vendor in `core/data/`, and a failing vendor never stops the others or reaches the caller. Screen views come from one backend-agnostic route observer in `core/router/`. To add a vendor, add a file implementing `AnalyticsRepository` and list it in `analyticsRepositoryProvider`.
+<!-- BEGIN_POSTHOG -->
+
+PostHog surveys and its reporting of the resolved app language need PostHog's own `PosthogObserver`, which the router does not install. An app that uses them adds it to the router's observers, exposed from a file in `core/data/` so that `core/router/` still imports no analytics SDK.
+<!-- END_POSTHOG -->
 
 Crash reporting has no abstraction: each reporter is wired directly in `main.dart` and in `initLogging` (`core/utils/app_logger.dart`).
 
