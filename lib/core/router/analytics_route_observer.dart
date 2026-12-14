@@ -1,12 +1,18 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:blueprint_app/core/domain/analytics_repository.dart';
+import 'package:blueprint_app/core/utils/app_logger.dart';
 
 /// Reports screen views to [AnalyticsRepository], whatever vendors it fans
 /// out to. Follows the rules of PostHog's `PosthogObserver`: only
 /// [PageRoute]s count, the name comes from `settings.name`, blank names are
-/// skipped and `/` is sent as `root ('/')`.
+/// skipped and `/` is sent as `root ('/')`. A failed report is logged and
+/// never reaches navigation.
 class AnalyticsRouteObserver extends NavigatorObserver {
   AnalyticsRouteObserver(this._analytics);
+
+  static const _log = AppLogger('AnalyticsRouteObserver');
 
   final AnalyticsRepository _analytics;
 
@@ -26,6 +32,14 @@ class AnalyticsRouteObserver extends NavigatorObserver {
     if (route is! PageRoute) return;
     final name = route.settings.name;
     if (name == null || name.trim().isEmpty) return;
-    _analytics.captureScreen(name == '/' ? "root ('/')" : name);
+    unawaited(_send(name == '/' ? "root ('/')" : name));
+  }
+
+  Future<void> _send(String screenName) async {
+    try {
+      await _analytics.captureScreen(screenName);
+    } catch (e, st) {
+      _log.error('captureScreen failed', error: e, stackTrace: st);
+    }
   }
 }

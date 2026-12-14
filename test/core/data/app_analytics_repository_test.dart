@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -49,6 +51,19 @@ void main() {
 
       verify(() => second.captureEvent('e')).called(1);
     });
+  });
+
+  test('Given the first vendor has not finished, When captureEvent, Then the '
+      'second already received it', () async {
+    final pending = Completer<void>();
+    when(() => first.captureEvent(any(), properties: any(named: 'properties')))
+        .thenAnswer((_) => pending.future);
+
+    final call = repository.captureEvent('e');
+
+    verify(() => second.captureEvent('e')).called(1);
+    pending.complete();
+    await expectLater(call, completes);
   });
 
   group('captureScreen', () {

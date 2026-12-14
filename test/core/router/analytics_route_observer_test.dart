@@ -60,6 +60,29 @@ void main() {
     });
   });
 
+  group('captureScreen failures', () {
+    test(
+      'Given captureScreen throws, When pushed, Then navigation is unaffected',
+      () async {
+        when(() => analytics.captureScreen(any())).thenThrow(Exception('x'));
+
+        expect(() => observer.didPush(page('/a'), null), returnsNormally);
+        await pumpEventQueue();
+      },
+    );
+
+    test('Given captureScreen fails later, When pushed, Then the error is '
+        'swallowed', () async {
+      when(() => analytics.captureScreen(any()))
+          .thenAnswer((_) => Future.error(Exception('x')));
+
+      observer.didPush(page('/a'), null);
+      await pumpEventQueue();
+
+      verify(() => analytics.captureScreen('/a')).called(1);
+    });
+  });
+
   group('didReplace', () {
     test('When a route is replaced, Then the new route is captured', () {
       observer.didReplace(newRoute: page('/new'), oldRoute: page('/old'));

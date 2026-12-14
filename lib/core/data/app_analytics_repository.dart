@@ -11,20 +11,18 @@ import 'package:blueprint_app/core/data/firebase_analytics_repository.dart';
 
 part 'app_analytics_repository.g.dart';
 
-/// Fans every analytics call out to each kept vendor, in order.
+/// Fans every analytics call out to each kept vendor, concurrently.
 ///
-/// One vendor failing never stops the others and never reaches the caller.
+/// One vendor failing or stalling never stops the others, and a failure never
+/// reaches the caller.
 /// This file imports no vendor SDK; each vendor lives in its own file.
 class AppAnalyticsRepository implements AnalyticsRepository {
-  AppAnalyticsRepository(List<AnalyticsRepository> vendors)
-    : _vendors = vendors;
+  AppAnalyticsRepository(this.vendors);
 
   static const _log = AppLogger('AppAnalyticsRepository');
 
-  final List<AnalyticsRepository> _vendors;
-
   @visibleForTesting
-  List<AnalyticsRepository> get vendors => _vendors;
+  final List<AnalyticsRepository> vendors;
 
   @override
   Future<void> captureEvent(
@@ -46,17 +44,19 @@ class AppAnalyticsRepository implements AnalyticsRepository {
     String method,
     Future<void> Function(AnalyticsRepository vendor) call,
   ) async {
-    for (final vendor in _vendors) {
-      try {
-        await call(vendor);
-      } catch (e, st) {
-        _log.error(
-          '$method failed in ${vendor.runtimeType}',
-          error: e,
-          stackTrace: st,
-        );
-      }
-    }
+    await Future.wait(
+      vendors.map((vendor) async {
+        try {
+          await call(vendor);
+        } catch (e, st) {
+          _log.error(
+            '$method failed in ${vendor.runtimeType}',
+            error: e,
+            stackTrace: st,
+          );
+        }
+      }),
+    );
   }
 }
 
