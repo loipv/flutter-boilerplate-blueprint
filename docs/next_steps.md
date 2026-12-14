@@ -120,7 +120,7 @@ Check for a local network ad-blocker (Pi-hole, NextDNS, etc.) blocking analytics
 See "Add or remove a tab" below.
 
 **I want to remove an analytics or crash-reporting vendor after scaffolding.**
-Re-running init is the clean route (`--no-posthog`, `--no-firebase-analytics`, `--no-sentry`, `--no-crashlytics` on a fresh scaffold). By hand: remove the package from `pubspec.yaml`. For an analytics vendor, delete its file in `lib/core/data/` (and its test), and remove its entry from `analyticsRepositoryProvider` in `app_analytics_repository.dart`; the other vendors and all call sites keep working. For a crash reporter, remove its block from `main.dart` and `initLogging` in `app_logger.dart` (and, for Sentry, `SentryNavigatorObserver` from `app_router.dart`); Crashlytics also has native setup in the Android Gradle files and the iOS build phase.
+Remove the vendor's package from `pubspec.yaml`. For an analytics vendor, delete its file in `lib/core/data/` (and its test) and remove its entry from `analyticsRepositoryProvider` in `app_analytics_repository.dart`; the other vendors and all call sites keep working. For a crash reporter, remove its code from `main.dart` and `initLogging` in `app_logger.dart`, and any observer it added in `core/router/`. Also remove the vendor's native setup (Gradle plugin, Xcode build phase, manifest entries) if it has any.
 
 **Code generation fails.**
 Delete `.dart_tool/` and re-run `make codegen`. If it still fails, look for syntax errors in your `@freezed` or `@riverpod` annotated files. A malformed annotation will break the whole run without a clear error message.
