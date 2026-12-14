@@ -91,7 +91,7 @@ presentation/→ Widgets only; reads providers, dispatches actions
 
 **No cross-layer imports going upward.** Data never imports from presentation. Domain never imports from data.
 
-**Firebase SDK imports are confined to `data/` layers and entrypoints (`main.dart`, `firebase_options_*.dart`).** Analytics and crash-reporting SDKs have narrower homes, listed in `AGENTS.md` section 1.2; screen tracking goes through `AnalyticsRepository`, so `core/router/` imports no analytics SDK.
+**Firebase SDK imports are confined to `data/` layers and entrypoints (`main.dart`, `firebase_options_*.dart`).** An analytics or crash-reporting SDK may be imported only in the files `AGENTS.md` section 1.2 names for it, which take precedence over this rule; screen tracking goes through `AnalyticsRepository`, so `core/router/` imports no analytics SDK.
 
 <!-- BEGIN_REMOTE_CONFIG -->
 `firebase_remote_config` is confined to `core/data/` and `main.dart`.
@@ -218,7 +218,7 @@ Never use `print()` or `debugPrint()`.
 
 Analytics goes through `AnalyticsRepository`. `AppAnalyticsRepository` (always present) forwards each call to every vendor the app includes, one file per vendor in `core/data/`, and a failing vendor never stops the others or reaches the caller. Screen views come from one backend-agnostic route observer in `core/router/`. To add a vendor, add a file implementing `AnalyticsRepository` and list it in `analyticsRepositoryProvider`.
 
-Crash reporting has no abstraction: each reporter is wired in `main.dart` and `initLogging`, inside its marker block.
+Crash reporting has no abstraction: each reporter is wired directly in `main.dart` and in `initLogging` (`core/utils/app_logger.dart`).
 
 <!-- BEGIN_FIREBASE_ANALYTICS -->
 Firebase Analytics never collects the advertising ID (an Android manifest flag; on iOS the variant without ad-ID support, selected by the `FIREBASE_ANALYTICS_WITHOUT_ADID` variable under Swift Package Manager, which `make` exports). Builds started from Xcode, such as an Organizer archive, need that variable in Xcode's environment. Collection is off in staging debug runs.

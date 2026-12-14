@@ -20,8 +20,8 @@ import 'package:sentry_flutter/sentry_flutter.dart';
 /// - RELEASE: console silenced; only SEVERE (AppLogger.error) is forwarded to
 ///   the crash reporters
 ///
-/// Each vendor sits in its own marker block below; `tool/init.dart` removes it
-/// with the feature.
+/// Each crash reporter has its own block in the listener below; removing a
+/// reporter means deleting its block and its imports.
 void initLogging() {
   Logger.root.level = kReleaseMode ? Level.SEVERE : Level.ALL;
 

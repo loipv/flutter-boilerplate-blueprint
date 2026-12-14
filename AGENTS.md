@@ -16,6 +16,9 @@
 - **STRICTLY FORBID "Layer-First" architecture** (`lib/controllers/`, `lib/models/`, `lib/views/` (all banned))
 - **STRICTLY FORBID** `GetX`, `Provider`, or `Bloc`
 - **STRICTLY FORBID Firebase SDK imports** outside of `data/` layers and entrypoints (`main.dart`, `firebase_options_*.dart`). Domain, application, and presentation layers must remain backend-agnostic.
+<!-- BEGIN_CRASHLYTICS -->
+- The one exception to the Firebase rule above is `core/utils/app_logger.dart`: it imports `firebase_crashlytics` (log forwarding) and `firebase_core` (to skip forwarding until Firebase is initialized).
+<!-- END_CRASHLYTICS -->
 <!-- BEGIN_POSTHOG -->
 - **STRICTLY FORBID `posthog_flutter` imports** outside of `core/data/` and entrypoints.
 <!-- END_POSTHOG -->
