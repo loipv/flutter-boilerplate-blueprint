@@ -9,7 +9,9 @@ export FIREBASE_ANALYTICS_WITHOUT_ADID := true
 DEVICE ?=
 RELEASE_DEVICE ?=
 EMULATOR_HOST ?=
+# BEGIN_CRASHLYTICS
 APP_ID ?=
+# END_CRASHLYTICS
 
 # Emulator host as the device sees it: an Android emulator (emulator-*) reaches
 # the host machine at 10.0.2.2, an iOS simulator at localhost.
@@ -48,7 +50,6 @@ check-ads-config:
         deploy-functions-staging deploy-functions-prod \
         set-secret-staging set-secret-prod \
         release-preflight bump-version changelog tag-release \
-        upload-symbols-staging upload-symbols-prod \
         analyze test test-firebase test-integration codegen icons splash check-test-layout coverage \
         clean clean-codegen clean-ios clean-android clean-node clean-all reset
 
@@ -167,6 +168,8 @@ build-prod-aab: $(RELEASE_CHECKS)
 	  --obfuscate --split-debug-info=build/app/outputs/symbols
 
 # BEGIN_CRASHLYTICS
+.PHONY: upload-symbols-staging upload-symbols-prod
+
 # Uploads the Dart symbols that --split-debug-info wrote, then the NDK symbols.
 # APP_ID defaults to the sole client of the flavor's google-services.json.
 upload-symbols-staging:
