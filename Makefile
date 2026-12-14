@@ -3,6 +3,7 @@ FLUTTER ?= $(shell command -v fvm >/dev/null 2>&1 && echo "fvm flutter" || echo 
 DEVICE ?=
 RELEASE_DEVICE ?=
 EMULATOR_HOST ?=
+APP_ID ?=
 
 # Emulator host as the device sees it: an Android emulator (emulator-*) reaches
 # the host machine at 10.0.2.2, an iOS simulator at localhost.
@@ -41,6 +42,7 @@ check-ads-config:
         deploy-functions-staging deploy-functions-prod \
         set-secret-staging set-secret-prod \
         release-preflight bump-version changelog tag-release \
+        upload-symbols-staging upload-symbols-prod \
         analyze test test-firebase test-integration codegen icons splash check-test-layout coverage \
         clean clean-codegen clean-ios clean-android clean-node clean-all reset
 
@@ -61,6 +63,12 @@ help:
 	@echo "    make build-prod-ipa    (IPA for App Store / TestFlight)"
 	@echo "    make build-prod-aab    (AAB + symbols for Play Store)"
 	@echo ""
+# BEGIN_CRASHLYTICS
+	@echo "  Crashlytics symbols (after a release build)"
+	@echo "    make upload-symbols-staging [APP_ID=<firebase-app-id>]  (Dart + NDK symbols)"
+	@echo "    make upload-symbols-prod    [APP_ID=<firebase-app-id>]"
+	@echo ""
+# END_CRASHLYTICS
 	@echo "  Release"
 	@echo "    make release-preflight            (format + analyze + layout check + coverage gate)"
 	@echo "    make bump-version VERSION=1.0.0 BUILD=2"
@@ -151,6 +159,22 @@ build-prod-aab: $(RELEASE_CHECKS)
 	@$(FLUTTER) build appbundle --flavor production \
 	  $(call dart_defines,.env.production .env) \
 	  --obfuscate --split-debug-info=build/app/outputs/symbols
+
+# BEGIN_CRASHLYTICS
+# Uploads the Dart symbols that --split-debug-info wrote, then the NDK symbols.
+# APP_ID defaults to the sole client of the flavor's google-services.json.
+upload-symbols-staging:
+	@APP_ID="$(APP_ID)"; \
+	if [ -z "$$APP_ID" ]; then APP_ID=$$($(FLUTTER:flutter=dart) scripts/crashlytics_app_id.dart android/app/src/staging/google-services.json) || exit 1; fi; \
+	firebase crashlytics:symbols:upload --app="$$APP_ID" build/app/outputs/symbols-staging && \
+	cd android && ./gradlew app:uploadCrashlyticsSymbolFileStagingRelease
+
+upload-symbols-prod:
+	@APP_ID="$(APP_ID)"; \
+	if [ -z "$$APP_ID" ]; then APP_ID=$$($(FLUTTER:flutter=dart) scripts/crashlytics_app_id.dart android/app/src/production/google-services.json) || exit 1; fi; \
+	firebase crashlytics:symbols:upload --app="$$APP_ID" build/app/outputs/symbols && \
+	cd android && ./gradlew app:uploadCrashlyticsSymbolFileProductionRelease
+# END_CRASHLYTICS
 
 # Formats the Dart source folders only; `format .` would also walk build/.
 release-preflight: $(RELEASE_CHECKS)
