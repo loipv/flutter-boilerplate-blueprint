@@ -1,5 +1,11 @@
 FLUTTER ?= $(shell command -v fvm >/dev/null 2>&1 && echo "fvm flutter" || echo "flutter")
 
+# BEGIN_FIREBASE_ANALYTICS
+# iOS plugins resolve through Swift Package Manager, which reads this variable
+# to link Analytics without the advertising ID (the Podfile flag does not apply).
+export FIREBASE_ANALYTICS_WITHOUT_ADID := true
+# END_FIREBASE_ANALYTICS
+
 DEVICE ?=
 RELEASE_DEVICE ?=
 EMULATOR_HOST ?=
