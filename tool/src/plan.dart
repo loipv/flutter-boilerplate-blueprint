@@ -257,20 +257,30 @@ const _adIdRemoval =
     '<uses-permission android:name="com.google.android.gms.permission.AD_ID" '
     'tools:node="remove"/>';
 
+/// Matches an AD_ID `<uses-permission>` that already has `tools:node="remove"`,
+/// whatever its attribute order or spacing.
+final _existingAdIdRemoval = RegExp(
+  r'<uses-permission\b(?=[^>]*android:name="com\.google\.android\.gms\.permission\.AD_ID")'
+  r'(?=[^>]*tools:node="remove")[^>]*>',
+);
+
 /// Adds `tools:node="remove"` for the AD_ID permission as the first child of
 /// `<manifest>` in the AndroidManifest [manifest] (and the `tools` namespace
-/// when missing), so a merged library cannot add it back. Idempotent.
+/// when missing), so a merged library cannot add it back. Idempotent; keeps
+/// the file's line endings. A manifest with no `<manifest>` element that can
+/// hold children is returned unchanged.
 String removeAdIdPermission(String manifest) {
-  if (manifest.contains(_adIdRemoval)) return manifest;
+  if (_existingAdIdRemoval.hasMatch(manifest)) return manifest;
   final tag = RegExp(r'<manifest\b[^>]*>').firstMatch(manifest);
-  if (tag == null) return manifest;
+  if (tag == null || tag[0]!.endsWith('/>')) return manifest;
   var open = tag[0]!;
   if (!open.contains('xmlns:tools=')) {
     open = '${open.substring(0, open.length - 1)} $_toolsNamespace>';
   }
-  final next = RegExp(r'\n([ \t]*)').matchAsPrefix(manifest, tag.end);
-  final indent = next?[1] ?? '    ';
-  return '${manifest.substring(0, tag.start)}$open\n$indent$_adIdRemoval'
+  final next = RegExp(r'(\r?\n)([ \t]*)').matchAsPrefix(manifest, tag.end);
+  final newline = next?[1] ?? (manifest.contains('\r\n') ? '\r\n' : '\n');
+  final indent = next?[2] ?? '    ';
+  return '${manifest.substring(0, tag.start)}$open$newline$indent$_adIdRemoval'
       '${manifest.substring(tag.end)}';
 }
 

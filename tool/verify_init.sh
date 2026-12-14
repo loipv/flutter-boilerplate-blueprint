@@ -93,6 +93,9 @@ fi
 manifest=android/app/src/main/AndroidManifest.xml
 if [[ " $* " == *" --no-firebase-analytics "* ]]; then
   ! grep -q 'firebase_analytics' pubspec.yaml || fail "pubspec.yaml still has firebase_analytics"
+  if [[ " $* " == *" --no-ads "* ]]; then
+    ! grep -q 'AD_ID' "$manifest" || fail "$manifest still mentions AD_ID"
+  fi
   echo "Firebase Analytics: removed"
 else
   grep -q 'firebase_analytics' pubspec.yaml || fail "pubspec.yaml lost firebase_analytics"

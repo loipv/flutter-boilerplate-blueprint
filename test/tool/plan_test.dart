@@ -137,6 +137,39 @@ void main() {
       expect('xmlns:tools'.allMatches(out), hasLength(1));
       expect(out, contains(remove));
     });
+
+    test('Given an AD_ID removal with other attribute order, When called, '
+        'Then the manifest is unchanged', () {
+      const input =
+          '<manifest xmlns:android="a" xmlns:tools="t">\n'
+          '    <uses-permission tools:node="remove" '
+          'android:name="com.google.android.gms.permission.AD_ID" />\n'
+          '</manifest>\n';
+
+      expect(removeAdIdPermission(input), input);
+    });
+
+    test('Given CRLF line endings, When called, Then the added line uses '
+        'CRLF', () {
+      const input =
+          '<manifest xmlns:android="a">\r\n'
+          '  <application/>\r\n'
+          '</manifest>\r\n';
+
+      final out = removeAdIdPermission(input);
+
+      expect(out, contains('>\r\n  $remove\r\n  <application/>'));
+      expect(out.replaceAll('\r\n', ''), isNot(contains('\n')));
+    });
+
+    test(
+      'Given a self-closing manifest, When called, Then it is unchanged',
+      () {
+        const input = '<manifest xmlns:android="a"/>\n';
+
+        expect(removeAdIdPermission(input), input);
+      },
+    );
   });
 
   group('InitPlan.prepare AD_ID', () {
