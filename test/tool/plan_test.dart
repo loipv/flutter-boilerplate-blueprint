@@ -4,10 +4,16 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../tool/src/app_id.dart';
+import '../../tool/src/options.dart';
 import '../../tool/src/plan.dart';
 
 void main() {
-  group('dropAdmobPhase', () {
+  const admobId = 'A0D31F0E2F5C4B7A00ADB0B1';
+  const admobName = 'Set AdMob App ID';
+  const crashId = 'C4A5B1E02F5C4B7A00C4A5B1';
+  const crashName = 'Upload Crashlytics Symbols';
+
+  group('dropBuildPhase', () {
     test('Given the AdMob phase and its buildPhases entry, When dropped, '
         'Then both go and the rest stays', () {
       const input =
@@ -20,7 +26,7 @@ void main() {
           '\t\t};\n'
           '\t\t3B06AD1E1E4923F5004D2608 /* Thin Binary */ = {\n';
       expect(
-        dropAdmobPhase(input),
+        dropBuildPhase(input, id: admobId, name: admobName),
         '\t\t\t\t025FBB752F4BF4CD00C4ECE1 /* Copy GoogleService-Info.plist */,\n'
         '\t\t\t\t9705A1C41CF9048500538489 /* Embed Frameworks */,\n'
         '\t\t3B06AD1E1E4923F5004D2608 /* Thin Binary */ = {\n',
@@ -40,14 +46,116 @@ void main() {
       ];
       expect(kept.length, lines.length - (end - start + 1) - 1);
 
-      final dropped = dropAdmobPhase(lines.join('\n'));
+      final dropped = dropBuildPhase(
+        lines.join('\n'),
+        id: admobId,
+        name: admobName,
+      );
 
       expect(dropped, kept.join('\n'));
       expect(dropped, isNot(contains('A0D31F0E2F5C4B7A00ADB0B1')));
     });
 
     test('Given no AdMob phase, When dropped, Then text is unchanged', () {
-      expect(dropAdmobPhase('a = b;\n'), 'a = b;\n');
+      expect(
+        dropBuildPhase('a = b;\n', id: admobId, name: admobName),
+        'a = b;\n',
+      );
+    });
+  });
+
+  group('dropBuildPhase (Crashlytics)', () {
+    test('Given the committed pbxproj, When the Crashlytics phase is dropped, '
+        'Then only its block and buildPhases entry are removed', () {
+      const phase = '$crashId /* $crashName */';
+      final lines = File(pbxprojPath).readAsLinesSync();
+      final start = lines.indexOf('\t\t$phase = {');
+      expect(start, isNot(-1));
+      final end = lines.indexOf('\t\t};', start);
+      final kept = [
+        for (var i = 0; i < lines.length; i++)
+          if ((i < start || i > end) && lines[i] != '\t\t\t\t$phase,') lines[i],
+      ];
+      expect(kept.length, lines.length - (end - start + 1) - 1);
+
+      final dropped = dropBuildPhase(
+        lines.join('\n'),
+        id: crashId,
+        name: crashName,
+      );
+
+      expect(dropped, kept.join('\n'));
+      expect(dropped, isNot(contains(crashId)));
+      expect(dropped, contains(admobId));
+    });
+
+    test(
+      'Given no Crashlytics phase, When dropped, Then text is unchanged',
+      () {
+        expect(
+          dropBuildPhase('a = b;\n', id: crashId, name: crashName),
+          'a = b;\n',
+        );
+      },
+    );
+  });
+
+  group('removeAdIdPermission', () {
+    const remove =
+        '<uses-permission android:name="com.google.android.gms.permission.AD_ID" '
+        'tools:node="remove"/>';
+
+    test('Given a manifest without tools, When called twice, Then the '
+        'namespace and the line appear once, first in the manifest', () {
+      const input =
+          '<manifest xmlns:android="http://schemas.android.com/apk/res/android">\n'
+          '    <uses-permission android:name="x"/>\n'
+          '</manifest>\n';
+
+      final once = removeAdIdPermission(input);
+      final twice = removeAdIdPermission(once);
+
+      expect(twice, once);
+      expect(
+        once,
+        '<manifest xmlns:android="http://schemas.android.com/apk/res/android" '
+        'xmlns:tools="http://schemas.android.com/tools">\n'
+        '    $remove\n'
+        '    <uses-permission android:name="x"/>\n'
+        '</manifest>\n',
+      );
+    });
+
+    test('Given a manifest with the tools namespace, When called, Then it '
+        'is not declared twice', () {
+      const input =
+          '<manifest xmlns:android="a" xmlns:tools="http://schemas.android.com/tools">\n'
+          '</manifest>\n';
+
+      final out = removeAdIdPermission(input);
+
+      expect('xmlns:tools'.allMatches(out), hasLength(1));
+      expect(out, contains(remove));
+    });
+  });
+
+  group('InitPlan.prepare AD_ID', () {
+    const manifest = 'android/app/src/main/AndroidManifest.xml';
+
+    test('Given ads disabled and Firebase Analytics kept, When planned, Then '
+        'the manifest removes AD_ID', () {
+      final plan = InitPlan.prepare(_options({Feature.ads}));
+
+      expect(plan.writes[manifest], contains('tools:node="remove"'));
+    });
+
+    test('Given ads and Firebase Analytics disabled, When planned, Then the '
+        'manifest has no AD_ID removal', () {
+      final plan = InitPlan.prepare(
+        _options({Feature.ads, Feature.firebaseAnalytics}),
+      );
+
+      expect(plan.writes[manifest], isNot(contains('AD_ID')));
     });
   });
 
@@ -170,3 +278,11 @@ void main() {
     );
   });
 }
+
+InitOptions _options(Set<Feature> disabled) => InitOptions(
+  name: 'blueprint_ci',
+  org: 'com.example',
+  title: 'Blueprint',
+  description: 'd',
+  disabled: disabled,
+);

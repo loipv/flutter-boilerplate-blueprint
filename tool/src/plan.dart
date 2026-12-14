@@ -14,6 +14,7 @@ import 'options.dart';
 import 'rename.dart';
 
 const _kotlinRoot = 'android/app/src/main/kotlin';
+const _androidManifest = 'android/app/src/main/AndroidManifest.xml';
 const _appReadme = 'tool/app_readme.md';
 const _envFiles = ['.env.staging', '.env.production'];
 const _firebaseOptions = [
@@ -132,7 +133,19 @@ class InitPlan {
         }
       }
       if (path == pbxprojPath && disabled.contains(Feature.ads)) {
-        text = dropAdmobPhase(text);
+        text = dropBuildPhase(text, id: _admobPhaseId, name: _admobPhaseName);
+      }
+      if (path == pbxprojPath && disabled.contains(Feature.crashlytics)) {
+        text = dropBuildPhase(
+          text,
+          id: _crashlyticsPhaseId,
+          name: _crashlyticsPhaseName,
+        );
+      }
+      if (path == _androidManifest &&
+          disabled.contains(Feature.ads) &&
+          !disabled.contains(Feature.firebaseAnalytics)) {
+        text = removeAdIdPermission(text);
       }
 
       if (path == _appReadme) {
@@ -207,28 +220,59 @@ List<String> scanLeftovers(InitOptions options) {
   return hits;
 }
 
-/// The fixed pbxproj object ID of the "Set AdMob App ID" build phase.
+/// The fixed pbxproj object ID and name of the "Set AdMob App ID" phase.
 const _admobPhaseId = 'A0D31F0E2F5C4B7A00ADB0B1';
+const _admobPhaseName = 'Set AdMob App ID';
 
-/// Removes the "Set AdMob App ID" build phase from the pbxproj [text]: its
+/// The fixed pbxproj object ID and name of the Crashlytics symbols phase.
+const _crashlyticsPhaseId = 'C4A5B1E02F5C4B7A00C4A5B1';
+const _crashlyticsPhaseName = 'Upload Crashlytics Symbols';
+
+/// Removes the build phase [id] named [name] from the pbxproj [text]: its
 /// entry in the target's `buildPhases` list and its object block. The
 /// pbxproj cannot hold markers because Xcode rewrites it.
-String dropAdmobPhase(String text) => text
+String dropBuildPhase(
+  String text, {
+  required String id,
+  required String name,
+}) => text
     .replaceAll(
       RegExp(
-        '^[ \\t]*$_admobPhaseId /\\* Set AdMob App ID \\*/,[ \\t]*\\r?\\n',
+        '^[ \\t]*$id /\\* ${RegExp.escape(name)} \\*/,[ \\t]*\\r?\\n',
         multiLine: true,
       ),
       '',
     )
     .replaceAll(
       RegExp(
-        '^\\t\\t$_admobPhaseId /\\* Set AdMob App ID \\*/ = \\{.*?^\\t\\t\\};[ \\t]*\\r?\\n',
+        '^\\t\\t$id /\\* ${RegExp.escape(name)} \\*/ = \\{.*?^\\t\\t\\};[ \\t]*\\r?\\n',
         multiLine: true,
         dotAll: true,
       ),
       '',
     );
+
+const _toolsNamespace = 'xmlns:tools="http://schemas.android.com/tools"';
+const _adIdRemoval =
+    '<uses-permission android:name="com.google.android.gms.permission.AD_ID" '
+    'tools:node="remove"/>';
+
+/// Adds `tools:node="remove"` for the AD_ID permission as the first child of
+/// `<manifest>` in the AndroidManifest [manifest] (and the `tools` namespace
+/// when missing), so a merged library cannot add it back. Idempotent.
+String removeAdIdPermission(String manifest) {
+  if (manifest.contains(_adIdRemoval)) return manifest;
+  final tag = RegExp(r'<manifest\b[^>]*>').firstMatch(manifest);
+  if (tag == null) return manifest;
+  var open = tag[0]!;
+  if (!open.contains('xmlns:tools=')) {
+    open = '${open.substring(0, open.length - 1)} $_toolsNamespace>';
+  }
+  final next = RegExp(r'\n([ \t]*)').matchAsPrefix(manifest, tag.end);
+  final indent = next?[1] ?? '    ';
+  return '${manifest.substring(0, tag.start)}$open\n$indent$_adIdRemoval'
+      '${manifest.substring(tag.end)}';
+}
 
 /// Removes the `functions` key and `emulators.functions` from the
 /// `firebase.json` [text]. Throws [InitFailure] when it is not a JSON object.

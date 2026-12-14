@@ -113,5 +113,14 @@ void main() {
   test('Given each feature, When cliName is read, Then it is kebab-case', () {
     expect(Feature.remoteConfig.cliName, 'remote-config');
     expect(Feature.posthog.cliName, 'posthog');
+    expect(Feature.firebaseAnalytics.cliName, 'firebase-analytics');
+    expect(Feature.crashlytics.cliName, 'crashlytics');
+  });
+
+  test('Given the new flags, When parsed, Then both features are disabled', () {
+    expect(
+      parseArgs(['--no-firebase-analytics', '--no-crashlytics']).disabled,
+      {Feature.firebaseAnalytics, Feature.crashlytics},
+    );
   });
 }

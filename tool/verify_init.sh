@@ -80,6 +80,28 @@ else
   echo "Ads: kept"
 fi
 
+if [[ " $* " == *" --no-crashlytics "* ]]; then
+  ! grep -q 'Upload Crashlytics Symbols' "$pbxproj" || fail "$pbxproj still has the Upload Crashlytics Symbols phase"
+  ! grep -q 'firebase_crashlytics' pubspec.yaml || fail "pubspec.yaml still has firebase_crashlytics"
+  echo "Crashlytics: removed"
+else
+  grep -q 'Upload Crashlytics Symbols' "$pbxproj" || fail "$pbxproj lost the Upload Crashlytics Symbols phase"
+  grep -q 'firebase_crashlytics' pubspec.yaml || fail "pubspec.yaml lost firebase_crashlytics"
+  echo "Crashlytics: kept"
+fi
+
+manifest=android/app/src/main/AndroidManifest.xml
+if [[ " $* " == *" --no-firebase-analytics "* ]]; then
+  ! grep -q 'firebase_analytics' pubspec.yaml || fail "pubspec.yaml still has firebase_analytics"
+  echo "Firebase Analytics: removed"
+else
+  grep -q 'firebase_analytics' pubspec.yaml || fail "pubspec.yaml lost firebase_analytics"
+  if [[ " $* " == *" --no-ads "* ]]; then
+    grep -q 'AD_ID" tools:node="remove"' "$manifest" || fail "$manifest does not remove AD_ID"
+  fi
+  echo "Firebase Analytics: kept"
+fi
+
 for name in notifications ads apple google anon; do
   if [[ " $* " == *" --no-$name "* ]]; then
     ! grep -qE "\"@?$name([A-Z][^\"]*)?\":" lib/l10n/*.arb || fail "lib/l10n/*.arb still has $name keys"

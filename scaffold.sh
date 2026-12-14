@@ -9,7 +9,7 @@
 #   bash scaffold.sh my_app [init flags]
 #   Clones the clone's committed HEAD, or BLUEPRINT_REF (a tag or branch in the clone).
 # Init flags: --name --org --title --description --yes --shared-app-id
-#   --no-notifications|posthog|sentry|functions|apple|google|anon
+#   --no-notifications|posthog|sentry|firebase-analytics|crashlytics|functions|apple|google|anon
 # Review this script before running it.
 
 if [ -z "${BASH_VERSION:-}" ]; then

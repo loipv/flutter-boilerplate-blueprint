@@ -13,7 +13,8 @@ jobs:
       matrix:
         flags:
           - --yes --name blueprint_ci
-          - --yes --name blueprint_ci --no-notifications --no-posthog --no-sentry --no-functions --no-apple --no-google --no-remote-config --no-ads
+          - --yes --name blueprint_ci --no-notifications --no-posthog --no-sentry --no-functions --no-apple --no-google --no-remote-config --no-ads --no-firebase-analytics --no-crashlytics
+          - --yes --name blueprint_ci --no-posthog --no-sentry --no-ads
           - --yes --name blueprint_ci --no-ads
           - --yes --name blueprint_ci --no-remote-config --no-anon
           - --yes --name acme_notes --org io.acme --title "Acme Notes" --description "Notes for Acme" --shared-app-id

@@ -149,6 +149,28 @@ void main() {
     expect(stripReleaseMarkers(input), input);
   });
 
+  const nested =
+      'a\n// BEGIN_SENTRY\ns();\n// BEGIN_CRASHLYTICS\nc();\n'
+      '// END_CRASHLYTICS\n// END_SENTRY\nb\n';
+
+  test('Given a CRASHLYTICS block inside a SENTRY block, When SENTRY is '
+      'stripped, Then both go', () {
+    expect(stripBlocks(nested, 'SENTRY'), 'a\nb\n');
+  });
+
+  test('Given a CRASHLYTICS block inside a SENTRY block, When CRASHLYTICS is '
+      'stripped, Then only the inner block goes', () {
+    expect(
+      stripBlocks(nested, 'CRASHLYTICS'),
+      'a\n// BEGIN_SENTRY\ns();\n// END_SENTRY\nb\n',
+    );
+  });
+
+  test('Given a CRASHLYTICS block inside a SENTRY block, When neither is '
+      'stripped, Then stripMarkerLines keeps both contents', () {
+    expect(stripMarkerLines(nested), 'a\ns();\nc();\nb\n');
+  });
+
   // release-please's generic updater rewrites only the first version on each
   // line, so a line with two versions would be half-updated on release.
   test('Given release-please marked lines in the repo, When versions are '

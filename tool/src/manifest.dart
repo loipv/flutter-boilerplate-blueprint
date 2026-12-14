@@ -70,10 +70,22 @@ const Map<Feature, FeatureRule> featureRules = {
     ],
     arbKeyPrefixes: ['notifications'],
   ),
-  Feature.posthog: FeatureRule(markers: ['POSTHOG']),
+  Feature.posthog: FeatureRule(
+    markers: ['POSTHOG'],
+    paths: ['lib/core/data/posthog_analytics_repository.dart'],
+  ),
   Feature.sentry: FeatureRule(markers: ['SENTRY']),
-  Feature.firebaseAnalytics: FeatureRule(markers: ['FIREBASE_ANALYTICS']),
-  Feature.crashlytics: FeatureRule(markers: ['CRASHLYTICS']),
+  Feature.firebaseAnalytics: FeatureRule(
+    markers: ['FIREBASE_ANALYTICS'],
+    paths: ['lib/core/data/firebase_analytics_repository.dart'],
+  ),
+  Feature.crashlytics: FeatureRule(
+    markers: ['CRASHLYTICS'],
+    paths: [
+      'scripts/crashlytics_app_id.dart',
+      'test/scripts/crashlytics_app_id_test.dart',
+    ],
+  ),
   Feature.functions: FeatureRule(paths: ['functions']),
   Feature.apple: FeatureRule(markers: ['APPLE'], arbKeyPrefixes: ['apple']),
   Feature.google: FeatureRule(markers: ['GOOGLE'], arbKeyPrefixes: ['google']),

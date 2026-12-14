@@ -56,6 +56,41 @@ void main() {
     );
   });
 
+  test('Given firebaseAnalytics, When its rule is read, Then it strips '
+      'FIREBASE_ANALYTICS and removes its repository and test', () {
+    final rule = featureRules[Feature.firebaseAnalytics]!;
+    expect(rule.markers, ['FIREBASE_ANALYTICS']);
+    expect(rule.paths, ['lib/core/data/firebase_analytics_repository.dart']);
+    expect(
+      testMirror(rule.paths.single),
+      'test/core/data/firebase_analytics_repository_test.dart',
+    );
+  });
+
+  test('Given posthog, When its rule is read, Then it also removes its '
+      'repository and test', () {
+    final rule = featureRules[Feature.posthog]!;
+    expect(rule.markers, ['POSTHOG']);
+    expect(rule.paths, ['lib/core/data/posthog_analytics_repository.dart']);
+    expect(
+      testMirror(rule.paths.single),
+      'test/core/data/posthog_analytics_repository_test.dart',
+    );
+  });
+
+  test('Given crashlytics, When its rule is read, Then it strips CRASHLYTICS '
+      'and removes the app id script and its test', () {
+    final rule = featureRules[Feature.crashlytics]!;
+    expect(rule.markers, ['CRASHLYTICS']);
+    expect(
+      rule.paths,
+      containsAll([
+        'scripts/crashlytics_app_id.dart',
+        'test/scripts/crashlytics_app_id_test.dart',
+      ]),
+    );
+  });
+
   test('Given remoteConfig, When its rule is read, '
       'Then it strips REMOTE_CONFIG only', () {
     expect(featureRules[Feature.remoteConfig]!.markers, ['REMOTE_CONFIG']);
