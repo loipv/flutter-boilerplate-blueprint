@@ -61,6 +61,45 @@ void main() {
       },
     );
 
+    test(
+      'Given a parameter with an invalid name, When captureEvent, Then it is '
+      'dropped and the rest are sent',
+      () async {
+        await repository.captureEvent(
+          'e',
+          properties: {'ok': 1, 'firebase_x': 2, '1bad': 3},
+        );
+
+        verify(() => analytics.logEvent(name: 'e', parameters: {'ok': 1}))
+            .called(1);
+      },
+    );
+
+    test('Given 26 parameters, When captureEvent, Then only the first 25 are '
+        'sent', () async {
+      final properties = {for (var i = 0; i < 26; i++) 'p$i': i};
+
+      await repository.captureEvent('e', properties: properties);
+
+      final sent =
+          verify(
+                () => analytics.logEvent(
+                  name: 'e',
+                  parameters: captureAny(named: 'parameters'),
+                ),
+              ).captured.single
+              as Map<String, Object>;
+      expect(sent.keys, [for (var i = 0; i < 25; i++) 'p$i']);
+    });
+
+    test('Given a 101-character value, When captureEvent, Then 100 characters '
+        'are sent', () async {
+      await repository.captureEvent('e', properties: {'k': 'a' * 101});
+
+      verify(() => analytics.logEvent(name: 'e', parameters: {'k': 'a' * 100}))
+          .called(1);
+    });
+
     for (final name in [
       '',
       'a' * 41,

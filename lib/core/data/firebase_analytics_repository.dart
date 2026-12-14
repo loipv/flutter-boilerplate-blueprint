@@ -13,6 +13,8 @@ class FirebaseAnalyticsRepository implements AnalyticsRepository {
   static const _log = AppLogger('FirebaseAnalyticsRepository');
   static final _validName = RegExp(r'^[A-Za-z][A-Za-z0-9_]{0,39}$');
   static const _reservedPrefixes = ['firebase_', 'google_', 'ga_'];
+  static const _maxParameters = 25;
+  static const _maxValueLength = 100;
 
   final FirebaseAnalytics? _analytics;
 
@@ -29,9 +31,7 @@ class FirebaseAnalyticsRepository implements AnalyticsRepository {
       final sdk = _analytics ?? FirebaseAnalytics.instance;
       await sdk.logEvent(
         name: eventName,
-        parameters: properties?.map(
-          (key, value) => MapEntry(key, _toParameter(value)),
-        ),
+        parameters: _toParameters(eventName, properties),
       );
     } catch (e, st) {
       _log.error('captureEvent failed', error: e, stackTrace: st);
@@ -58,13 +58,43 @@ class FirebaseAnalyticsRepository implements AnalyticsRepository {
     }
   }
 
+  /// Event and parameter names share Firebase's rules.
   static bool _isValidName(String name) =>
       _validName.hasMatch(name) && !_reservedPrefixes.any(name.startsWith);
 
+  /// Keeps what Firebase would accept: valid names only, at most
+  /// [_maxParameters] of them. Each drop is logged as a warning.
+  static Map<String, Object>? _toParameters(
+    String eventName,
+    Map<String, Object>? properties,
+  ) {
+    if (properties == null) return null;
+    final parameters = <String, Object>{};
+    for (final MapEntry(:key, :value) in properties.entries) {
+      if (!_isValidName(key)) {
+        _log.warning(
+          'Dropped parameter with invalid Firebase name "$key" '
+          'from "$eventName"',
+        );
+      } else if (parameters.length == _maxParameters) {
+        _log.warning(
+          'Dropped parameter "$key" from "$eventName": Firebase keeps '
+          '$_maxParameters per event',
+        );
+      } else {
+        parameters[key] = _toParameter(value);
+      }
+    }
+    return parameters;
+  }
+
   /// Firebase accepts only [String] and [num]; everything else (a `bool`
-  /// becomes 'true'/'false') is sent as its string form.
+  /// becomes 'true'/'false') is sent as its string form. Strings are cut to
+  /// [_maxValueLength] characters, as Firebase would.
   static Object _toParameter(Object value) {
-    if (value is String || value is num) return value;
-    return value.toString();
+    if (value is num) return value;
+    final text = value.toString();
+    if (text.runes.length <= _maxValueLength) return text;
+    return String.fromCharCodes(text.runes.take(_maxValueLength));
   }
 }
