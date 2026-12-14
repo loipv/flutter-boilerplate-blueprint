@@ -298,25 +298,25 @@ make run-prod-release RELEASE_DEVICE=<device-id>
 
 ### What to Verify
 
-| Area                 | What to check                                                                                           |
-| -------------------- | ------------------------------------------------------------------------------------------------------- |
-| **Cold start**       | App launches without crash; no white flash before splash                                                |
-| **Auth flow**        | Google Sign-In and Apple Sign-In complete end-to-end on a physical device                               |
-| **Firebase SHA**     | Google Sign-In succeeds on Android (SHA fingerprints registered in Firebase, see android_signing.md)    |
+| Area                   | What to check                                                                                                                                                    |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Cold start**         | App launches without crash; no white flash before splash                                                                                                         |
+| **Auth flow**          | Google Sign-In and Apple Sign-In complete end-to-end on a physical device                                                                                        |
+| **Firebase SHA**       | Google Sign-In succeeds on Android (SHA fingerprints registered in Firebase, see android_signing.md)                                                             |
 <!-- BEGIN_SENTRY -->
-| **Sentry**           | Trigger a test error; verify it appears in your Sentry project dashboard                                |
+| **Sentry**             | Trigger a test error; verify it appears in your Sentry project dashboard                                                                                         |
 <!-- END_SENTRY -->
 <!-- BEGIN_POSTHOG -->
-| **PostHog**          | Navigate main screens; verify events appear in PostHog (check ad-blockers/Pihole if events are missing) |
+| **PostHog**            | Navigate main screens; verify events appear in PostHog (check ad-blockers/Pihole if events are missing)                                                          |
 <!-- END_POSTHOG -->
 <!-- BEGIN_FIREBASE_ANALYTICS -->
 | **Firebase Analytics** | Navigate main screens; verify events in DebugView (Analytics collection is off in staging debug runs, so use a release build or enable debug mode on the device) |
 <!-- END_FIREBASE_ANALYTICS -->
 <!-- BEGIN_CRASHLYTICS -->
-| **Crashlytics**      | Trigger a test crash in a release build, relaunch, and verify it appears in the Crashlytics dashboard with a readable stack trace |
+| **Crashlytics**        | Trigger a test crash in a release build, relaunch, and verify it appears in the Crashlytics dashboard with a readable stack trace                                |
 <!-- END_CRASHLYTICS -->
-| **Dark/light theme** | Both themes render correctly                                                                            |
-| **Core user flow**   | Complete the main user journey end-to-end in release mode                                               |
+| **Dark/light theme**   | Both themes render correctly                                                                                                                                     |
+| **Core user flow**     | Complete the main user journey end-to-end in release mode                                                                                                        |
 
 ### Profile Mode for Performance Tracing
 

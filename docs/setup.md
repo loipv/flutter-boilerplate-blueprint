@@ -186,13 +186,11 @@ In each Firebase project:
 - enable Firestore in Native mode
 - enable Anonymous auth
 - enable any OAuth providers you selected during scaffolding
-<!-- BEGIN_FIREBASE_ANALYTICS -->
-- enable Google Analytics for the project (Console, Project settings, Integrations). Firebase Analytics needs no env keys: it reads the per-flavor config files
-<!-- END_FIREBASE_ANALYTICS -->
 <!-- BEGIN_CRASHLYTICS -->
-- enable Crashlytics (Console, Crashlytics, Get started). It needs no env keys either
+- enable Crashlytics (Console, Crashlytics, Get started). It needs no env keys: it reads the per-flavor config files
 <!-- END_CRASHLYTICS -->
 <!-- BEGIN_FIREBASE_ANALYTICS -->
+- enable Google Analytics for the project (Console, Project settings, Integrations). Firebase Analytics needs no env keys: it reads the per-flavor config files
 
 Staging debug runs turn Dart-side Analytics collection off, but the native SDK still sends its automatic launch events (`first_open`, `session_start`) to the staging project. This is accepted: staging has its own Firebase project, so production data stays clean.
 <!-- END_FIREBASE_ANALYTICS -->

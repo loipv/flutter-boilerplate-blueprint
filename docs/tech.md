@@ -2,26 +2,26 @@
 
 ## Stack
 
-| Layer          | Choice                                         |
-| -------------- | ---------------------------------------------- |
-| UI             | Flutter (stable, via FVM)                      |
-| State          | Riverpod 3.x (`@riverpod` code-gen)            |
-| Navigation     | GoRouter + `StatefulShellRoute`                |
-| Backend        | Firebase (Auth, Firestore, Storage, Functions) |
+| Layer           | Choice                                         |
+| --------------- | ---------------------------------------------- |
+| UI              | Flutter (stable, via FVM)                      |
+| State           | Riverpod 3.x (`@riverpod` code-gen)            |
+| Navigation      | GoRouter + `StatefulShellRoute`                |
+| Backend         | Firebase (Auth, Firestore, Storage, Functions) |
 <!-- BEGIN_SENTRY -->
-| Error tracking | Sentry                                         |
+| Error tracking  | Sentry                                         |
 <!-- END_SENTRY -->
 <!-- BEGIN_CRASHLYTICS -->
-| Crash reporting | Firebase Crashlytics                          |
+| Crash reporting | Firebase Crashlytics                           |
 <!-- END_CRASHLYTICS -->
 <!-- BEGIN_POSTHOG -->
-| Analytics      | PostHog                                        |
+| Analytics       | PostHog                                        |
 <!-- END_POSTHOG -->
 <!-- BEGIN_FIREBASE_ANALYTICS -->
-| Analytics      | Firebase Analytics                             |
+| Analytics       | Firebase Analytics                             |
 <!-- END_FIREBASE_ANALYTICS -->
-| Notifications  | Local notifications + timezone sync (optional) |
-| DI             | Riverpod providers (no service locator)        |
+| Notifications   | Local notifications + timezone sync (optional) |
+| DI              | Riverpod providers (no service locator)        |
 
 ## Directory Structure
 
@@ -149,33 +149,33 @@ The router lives in a `@Riverpod(keepAlive: true)` provider. Auth and onboarding
 
 ## Key Packages
 
-| Package                                                    | Purpose                                              |
-| ---------------------------------------------------------- | ---------------------------------------------------- |
-| `flutter_riverpod` + `riverpod_annotation`                 | State management                                     |
-| `go_router`                                                | Declarative navigation                               |
-| `firebase_core` / `firebase_auth` / `cloud_firestore`      | Firebase                                             |
-| `google_sign_in`                                           | Google OAuth                                         |
-| `sign_in_with_apple`                                       | Apple Sign-In                                        |
-| `freezed` + `json_serializable`                            | Immutable models + JSON                              |
-| `flutter_localizations` + `intl`                           | Localization (`gen-l10n`, ARB files)                 |
-| `shared_preferences`                                       | Local persistence (onboarding, theme)                |
-| `flutter_local_notifications` + `timezone` + `workmanager` | Optional local notifications and timezone sync       |
-| `lucide_icons_flutter`                                     | Icons (do not substitute)                            |
-| `gap`                                                      | Spacing (use `Gap(AppSpacing.pN)`: never `SizedBox`) |
+| Package                                                    | Purpose                                               |
+| ---------------------------------------------------------- | ----------------------------------------------------- |
+| `flutter_riverpod` + `riverpod_annotation`                 | State management                                      |
+| `go_router`                                                | Declarative navigation                                |
+| `firebase_core` / `firebase_auth` / `cloud_firestore`      | Firebase                                              |
+| `google_sign_in`                                           | Google OAuth                                          |
+| `sign_in_with_apple`                                       | Apple Sign-In                                         |
+| `freezed` + `json_serializable`                            | Immutable models + JSON                               |
+| `flutter_localizations` + `intl`                           | Localization (`gen-l10n`, ARB files)                  |
+| `shared_preferences`                                       | Local persistence (onboarding, theme)                 |
+| `flutter_local_notifications` + `timezone` + `workmanager` | Optional local notifications and timezone sync        |
+| `lucide_icons_flutter`                                     | Icons (do not substitute)                             |
+| `gap`                                                      | Spacing (use `Gap(AppSpacing.pN)`: never `SizedBox`)  |
 <!-- BEGIN_POSTHOG -->
-| `posthog_flutter`                                          | Analytics                                            |
+| `posthog_flutter`                                          | Analytics                                             |
 <!-- END_POSTHOG -->
 <!-- BEGIN_SENTRY -->
-| `sentry_flutter`                                           | Error tracking                                       |
+| `sentry_flutter`                                           | Error tracking                                        |
 <!-- END_SENTRY -->
 <!-- BEGIN_FIREBASE_ANALYTICS -->
-| `firebase_analytics`                                       | Analytics (no advertising ID)                        |
+| `firebase_analytics`                                       | Analytics (no advertising ID)                         |
 <!-- END_FIREBASE_ANALYTICS -->
 <!-- BEGIN_CRASHLYTICS -->
-| `firebase_crashlytics`                                     | Crash reporting                                      |
+| `firebase_crashlytics`                                     | Crash reporting                                       |
 <!-- END_CRASHLYTICS -->
 <!-- BEGIN_REMOTE_CONFIG -->
-| `firebase_remote_config`                                   | Remote Config (feature flags, per-env values)        |
+| `firebase_remote_config`                                   | Remote Config (feature flags, per-env values)         |
 <!-- END_REMOTE_CONFIG -->
 <!-- BEGIN_ADS -->
 | `google_mobile_ads`                                        | AdMob ads and UMP consent (`features/ads/data/` only) |
