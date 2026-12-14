@@ -20,7 +20,7 @@ This repo is designed for teams who want to scaffold a real app foundation quick
 - Ships with **Riverpod 3.x code generation** throughout the stack
 - Includes **anonymous auth to Google/Apple upgrade paths**, onboarding, and router guards
 - Handles **staging/production flavors**, setup docs, release prep, and optional Functions scaffolding
-- Keeps **Firebase, PostHog, and Sentry isolated** to the correct layers
+- Keeps **Firebase, PostHog, Sentry, and the other vendor SDKs isolated** to the correct layers
 - Generates a project with **AI assistant bootloader files** and project rules already in place
 
 ## 2. Who this is for
@@ -136,6 +136,8 @@ Each prompt has a flag. `--yes` accepts the default for anything you do not pass
 | Notifications                 | `--no-notifications` | on                                |
 | PostHog analytics             | `--no-posthog`       | on                                |
 | Sentry error monitoring       | `--no-sentry`        | on                                |
+| Firebase Analytics            | `--no-firebase-analytics` | on                           |
+| Firebase Crashlytics          | `--no-crashlytics`   | on                                |
 | Cloud Functions (TypeScript)  | `--no-functions`     | on                                |
 | Apple Sign-In                 | `--no-apple`         | on                                |
 | Google Sign-In                | `--no-google`        | on                                |
@@ -250,7 +252,7 @@ Read it left to right: UI in `presentation` talks to controllers in `application
 - Router guards: splash during cold start, onboarding redirect, stable bottom navigation
 - Preferences: theme and haptics support with local persistence and user-profile sync points
 - Error handling: data layer maps backend failures to a shared `Failure` type
-- Analytics and monitoring: abstracted analytics repository, with optional PostHog and Sentry integrations
+- Analytics and monitoring: abstracted analytics repository, with optional PostHog, Firebase Analytics, Sentry, and Crashlytics integrations (`--no-posthog --no-sentry` gives a Firebase-only app)
 - Environment split: one entrypoint that picks staging or production config from the build flavor, plus per-flavor env files
 - Platform setup: flavor-aware iOS and Android config files, release signing hooks, privacy manifest, and auth-related plist handling
 - Notifications: optional local reminder scaffold with permission requests, scheduling, and timezone-aware resync
@@ -323,7 +325,7 @@ tool/verify_init.sh   # run the init tool on a copy and check the result
 
 `lib/firebase_options_staging.dart` and `lib/firebase_options_production.dart` are committed stubs. Before running `flutterfire configure` here, run `git update-index --skip-worktree` on both files so your generated config is not committed.
 
-`tool/verify_init.sh` copies the working tree, runs `tool/init.dart` non-interactively, checks the result, then runs `make setup analyze check-test-layout coverage` in the copy. It deletes its temporary copy on success (set `VERIFY_KEEP=1` to keep it) and keeps it on failure. Pass init flags to try a combination, for example `tool/verify_init.sh --yes --name acme_notes --org io.acme --no-sentry`. CI runs three combinations on every push (`.github/workflows/blueprint.yml`).
+`tool/verify_init.sh` copies the working tree, runs `tool/init.dart` non-interactively, checks the result, then runs `make setup analyze check-test-layout coverage` in the copy. It deletes its temporary copy on success (set `VERIFY_KEEP=1` to keep it) and keeps it on failure. Pass init flags to try a combination, for example `tool/verify_init.sh --yes --name acme_notes --org io.acme --no-sentry`. CI runs several combinations on every push (`.github/workflows/blueprint.yml`).
 
 Generated apps keep two workflows: `.github/workflows/ci.yml` runs on every push and pull request, with a `test` job (analyze, test layout check, coverage gate) and a `firebase` job (`make test-firebase`), and `.github/workflows/integration.yml` is started by hand and runs `make test-integration` on an Android emulator (see `docs/testing_guide.md`). The blueprint's own `blueprint.yml`, `release.yml` and `dependabot.yml` are removed.
 

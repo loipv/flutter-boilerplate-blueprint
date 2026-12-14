@@ -29,6 +29,12 @@ Scaffolded from `flutter-boilerplate-blueprint`. See `BLUEPRINT_VERSION.md` in t
 - [ ] **Set up App Check**: register your apps and fill in `APP_CHECK_DEBUG_TOKEN_IOS` / `APP_CHECK_DEBUG_TOKEN_ANDROID` in env files
 - [ ] **Read `docs/auth_setup.md`** and verify both environments separately before testing sign-in
 - [ ] **If you included PostHog or Sentry**: fill in the matching env values, set `POSTHOG_HOST` if you use a custom domain or EU region, and confirm they report correctly in staging
+<!-- BEGIN_FIREBASE_ANALYTICS -->
+- [ ] **If you included Firebase Analytics**: enable Google Analytics in each Firebase project and confirm events arrive in DebugView
+<!-- END_FIREBASE_ANALYTICS -->
+<!-- BEGIN_CRASHLYTICS -->
+- [ ] **If you included Crashlytics**: enable it in each Firebase project and confirm a test crash from a release build appears in the dashboard
+<!-- END_CRASHLYTICS -->
 <!-- BEGIN_ADS -->
 - [ ] **If you included ads**: create the AdMob apps, set real App IDs and production ad unit IDs, and publish the consent messages (see `docs/ads_setup.md`). Until then the app serves Google test ads and `make check-ads-config` blocks a release
 <!-- END_ADS -->
@@ -107,14 +113,14 @@ Add your debug SHA-1 to the Firebase Android app: `keytool -list -v -keystore ~/
 **Apple Sign-In returns `invalid-credential` for returning users.**
 Do not remove `authorizationCode` from the `OAuthProvider.credential()` call. It is required for Firebase to complete the server-side token exchange during link operations.
 
-**Analytics or Sentry events are not showing up.**
-Check for a local network ad-blocker (Pi-hole, NextDNS, etc.) blocking analytics domains. Add PostHog and Sentry domains to your allowlist, or test on a different network.
+**Analytics or crash-report events are not showing up.**
+Check for a local network ad-blocker (Pi-hole, NextDNS, etc.) blocking analytics domains. Add the domains of your analytics and monitoring vendors to your allowlist, or test on a different network.
 
 **I want to remove a bottom nav tab.**
 See "Add or remove a tab" below.
 
-**I want to remove PostHog or Sentry after scaffolding.**
-Remove the package from `pubspec.yaml`. For PostHog, replace `PostHogAnalyticsRepository` with a no-op stub that implements `AnalyticsRepository`, or delete the interface and all call sites. For Sentry, remove the `Sentry.captureException` block from `AppLogger` and the `SentryNavigatorObserver` from `app_router.dart`.
+**I want to remove an analytics or crash-reporting vendor after scaffolding.**
+Re-running init is the clean route (`--no-posthog`, `--no-firebase-analytics`, `--no-sentry`, `--no-crashlytics` on a fresh scaffold). By hand: remove the package from `pubspec.yaml`. For an analytics vendor, delete its file in `lib/core/data/` (and its test), and remove its entry from `analyticsRepositoryProvider` in `app_analytics_repository.dart`; the other vendors and all call sites keep working. For a crash reporter, remove its block from `main.dart` and `initLogging` in `app_logger.dart` (and, for Sentry, `SentryNavigatorObserver` from `app_router.dart`); Crashlytics also has native setup in the Android Gradle files and the iOS build phase.
 
 **Code generation fails.**
 Delete `.dart_tool/` and re-run `make codegen`. If it still fails, look for syntax errors in your `@freezed` or `@riverpod` annotated files. A malformed annotation will break the whole run without a clear error message.

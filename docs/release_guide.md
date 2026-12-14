@@ -146,6 +146,13 @@ make build-prod-aab
 
 The AAB build runs with `--obfuscate --split-debug-info`. Upload the symbol directory alongside your AAB in Play Console for readable crash traces.
 
+<!-- BEGIN_CRASHLYTICS -->
+Crashlytics needs its own symbols. After `make build-prod-aab`, run `make upload-symbols-prod` (the Firebase CLI must be installed and logged in). It uploads the Dart obfuscation symbols and the Android NDK symbols; without them Crashlytics shows obfuscated and unsymbolicated traces. The Firebase app ID is read from `android/app/src/production/google-services.json`; pass `APP_ID=<firebase-app-id>` to override it. `make upload-symbols-staging` does the same for a staging build. iOS dSYMs are uploaded by the "Upload Crashlytics Symbols" build phase (skipped in Debug builds).
+<!-- END_CRASHLYTICS -->
+<!-- BEGIN_FIREBASE_ANALYTICS -->
+iOS builds must link Firebase Analytics without ad-ID support. `make` exports `FIREBASE_ANALYTICS_WITHOUT_ADID` for you; a build started from Xcode (for example an Organizer archive) needs that variable in Xcode's environment.
+<!-- END_FIREBASE_ANALYTICS -->
+
 ### Step 6: Distribute to Beta
 
 See [Beta Testing](#6-beta-testing) for full details.
@@ -296,8 +303,18 @@ make run-prod-release RELEASE_DEVICE=<device-id>
 | **Cold start**       | App launches without crash; no white flash before splash                                                |
 | **Auth flow**        | Google Sign-In and Apple Sign-In complete end-to-end on a physical device                               |
 | **Firebase SHA**     | Google Sign-In succeeds on Android (SHA fingerprints registered in Firebase, see android_signing.md)    |
+<!-- BEGIN_SENTRY -->
 | **Sentry**           | Trigger a test error; verify it appears in your Sentry project dashboard                                |
+<!-- END_SENTRY -->
+<!-- BEGIN_POSTHOG -->
 | **PostHog**          | Navigate main screens; verify events appear in PostHog (check ad-blockers/Pihole if events are missing) |
+<!-- END_POSTHOG -->
+<!-- BEGIN_FIREBASE_ANALYTICS -->
+| **Firebase Analytics** | Navigate main screens; verify events in DebugView (Analytics collection is off in staging debug runs, so use a release build or enable debug mode on the device) |
+<!-- END_FIREBASE_ANALYTICS -->
+<!-- BEGIN_CRASHLYTICS -->
+| **Crashlytics**      | Trigger a test crash in a release build, relaunch, and verify it appears in the Crashlytics dashboard with a readable stack trace |
+<!-- END_CRASHLYTICS -->
 | **Dark/light theme** | Both themes render correctly                                                                            |
 | **Core user flow**   | Complete the main user journey end-to-end in release mode                                               |
 
@@ -397,6 +414,13 @@ Promote to production when ready: Play Console → Internal testing → Promote 
 | Age rating               | Complete questionnaire                                                 | Use the 2025 form with 13+/16+/18+ tiers  |
 | Privacy nutrition labels | Declare all data types                                                 | Required, declare auth data and analytics |
 | Export compliance        | Answer encryption question                                             | HTTPS = standard encryption, answer yes   |
+
+<!-- BEGIN_CRASHLYTICS -->
+Declare crash logs and diagnostics collected by Crashlytics in both stores.
+<!-- END_CRASHLYTICS -->
+<!-- BEGIN_FIREBASE_ANALYTICS -->
+Declare app interactions collected by Firebase Analytics in both stores. Firebase Analytics does not collect the advertising ID, so it adds nothing to an advertising-data declaration.
+<!-- END_FIREBASE_ANALYTICS -->
 
 ### Android Play Store
 
@@ -544,7 +568,16 @@ Short version for updates: **bump version → preflight → build → upload →
 ```
 [ ] Release build tested on physical iPhone in release mode
 [ ] Google Sign-In + Apple Sign-In verified end-to-end
+<!-- BEGIN_SENTRY -->
 [ ] Sentry error reporting verified
+<!-- END_SENTRY -->
+<!-- BEGIN_CRASHLYTICS -->
+[ ] Test crash visible in the Crashlytics dashboard with a readable trace
+<!-- END_CRASHLYTICS -->
+<!-- BEGIN_FIREBASE_ANALYTICS -->
+[ ] Events visible in DebugView
+[ ] GoogleAppMeasurementIdentitySupport.framework absent from the built Runner.app/Frameworks
+<!-- END_FIREBASE_ANALYTICS -->
 [ ] App icon in ios/Runner/Assets.xcassets/AppIcon.appiconset/ (1024x1024, no alpha)
 [ ] PrivacyInfo.xcprivacy present and complete
 [ ] Screenshots: iPhone 6.9" and 6.5" required
@@ -575,6 +608,9 @@ Short version for updates: **bump version → preflight → build → upload →
 [ ] Privacy policy URL set
 [ ] Signed AAB built (make build-prod-aab)
 [ ] Symbol directory uploaded alongside AAB
+<!-- BEGIN_CRASHLYTICS -->
+[ ] make upload-symbols-prod run after the AAB build
+<!-- END_CRASHLYTICS -->
 [ ] AAB uploaded to Play Console
 [ ] Release notes written
 [ ] Rolled out (staged or 100%)

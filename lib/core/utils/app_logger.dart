@@ -14,11 +14,11 @@ import 'package:sentry_flutter/sentry_flutter.dart';
 // END_SENTRY
 
 /// Initialise the root logging listener. Call once in `main()` before
-/// `SentryFlutter.init`.
+/// any crash reporter is started.
 ///
-/// - DEBUG: console output + DevTools + Sentry and Crashlytics forwarding
-/// - RELEASE: console silenced; only SEVERE (AppLogger.error) goes to Sentry
-///   and Crashlytics
+/// - DEBUG: console output + DevTools + forwarding to the crash reporters
+/// - RELEASE: console silenced; only SEVERE (AppLogger.error) is forwarded to
+///   the crash reporters
 ///
 /// Each vendor sits in its own marker block below; `tool/init.dart` removes it
 /// with the feature.
@@ -96,8 +96,8 @@ class AppLogger {
   void warning(String message, {Object? error, StackTrace? stackTrace}) =>
       _logger.warning(message, error, stackTrace);
 
-  /// Logs at SEVERE level. Automatically forwarded to Sentry and Crashlytics in
-  /// all modes.
+  /// Logs at SEVERE level. Automatically forwarded to the crash reporters the
+  /// app includes in all modes.
   void error(String message, {Object? error, StackTrace? stackTrace}) =>
       _logger.severe(message, error, stackTrace);
 }

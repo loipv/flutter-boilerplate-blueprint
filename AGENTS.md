@@ -16,7 +16,18 @@
 - **STRICTLY FORBID "Layer-First" architecture** (`lib/controllers/`, `lib/models/`, `lib/views/` (all banned))
 - **STRICTLY FORBID** `GetX`, `Provider`, or `Bloc`
 - **STRICTLY FORBID Firebase SDK imports** outside of `data/` layers and entrypoints (`main.dart`, `firebase_options_*.dart`). Domain, application, and presentation layers must remain backend-agnostic.
-- **STRICTLY FORBID `posthog_flutter` and `sentry_flutter` imports** outside of `core/data/` (SDK implementations), `core/router/` (observer injection), and entrypoints.
+<!-- BEGIN_POSTHOG -->
+- **STRICTLY FORBID `posthog_flutter` imports** outside of `core/data/` and entrypoints.
+<!-- END_POSTHOG -->
+<!-- BEGIN_SENTRY -->
+- **STRICTLY FORBID `sentry_flutter` imports** outside of `core/utils/app_logger.dart` (log forwarding), `core/router/` (observer injection), and entrypoints.
+<!-- END_SENTRY -->
+<!-- BEGIN_FIREBASE_ANALYTICS -->
+- **STRICTLY FORBID `firebase_analytics` imports** outside of `core/data/` and entrypoints.
+<!-- END_FIREBASE_ANALYTICS -->
+<!-- BEGIN_CRASHLYTICS -->
+- **STRICTLY FORBID `firebase_crashlytics` imports** outside of `core/utils/app_logger.dart` (log forwarding) and entrypoints.
+<!-- END_CRASHLYTICS -->
 <!-- BEGIN_REMOTE_CONFIG -->
 - **STRICTLY FORBID `firebase_remote_config` imports** outside of `core/data/` and entrypoints.
 <!-- END_REMOTE_CONFIG -->
@@ -116,7 +127,7 @@ class ExampleController extends _$ExampleController {
 }
 ```
 
-**keepAlive providers:** `AuthController`, `FirebaseAuthRepository` (as `AuthRepository`), `FirebaseUserRepository` (as `UserRepository`), `PostHogAnalyticsRepository` (as `AnalyticsRepository`), `FirebaseRemoteConfigRepository` (as `RemoteConfigRepository`), `RemoteConfigRevision`, `ThemeNotifier`, `LocaleNotifier`, `OnboardingController`.
+**keepAlive providers:** `AuthController`, `FirebaseAuthRepository` (as `AuthRepository`), `FirebaseUserRepository` (as `UserRepository`), `AppAnalyticsRepository` (as `AnalyticsRepository`), `FirebaseRemoteConfigRepository` (as `RemoteConfigRepository`), `RemoteConfigRevision`, `ThemeNotifier`, `LocaleNotifier`, `OnboardingController`.
 <!-- BEGIN_ADS -->
 Ads (`features/ads/`): `GoogleMobileAdsRepository` (as `AdsRepository`), `AdsSettings`, `AdFree`, `AdsConsentController`, `AdsController`.
 <!-- END_ADS -->
@@ -155,7 +166,7 @@ class MyRepository {
 
 - `static const _log = AppLogger('<ClassName>')` at the top of every class
 - `.info()` for routine events, `.warning()` for recoverable problems, `.error()` for failures
-- In release mode, `AppLogger.error` (SEVERE) is forwarded to Sentry automatically
+- `AppLogger.error` (SEVERE) is forwarded to every crash reporter the app includes (see `initLogging`)
 
 ### 2.6 Navigation
 

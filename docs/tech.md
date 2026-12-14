@@ -8,8 +8,18 @@
 | State          | Riverpod 3.x (`@riverpod` code-gen)            |
 | Navigation     | GoRouter + `StatefulShellRoute`                |
 | Backend        | Firebase (Auth, Firestore, Storage, Functions) |
+<!-- BEGIN_SENTRY -->
 | Error tracking | Sentry                                         |
+<!-- END_SENTRY -->
+<!-- BEGIN_CRASHLYTICS -->
+| Crash reporting | Firebase Crashlytics                          |
+<!-- END_CRASHLYTICS -->
+<!-- BEGIN_POSTHOG -->
 | Analytics      | PostHog                                        |
+<!-- END_POSTHOG -->
+<!-- BEGIN_FIREBASE_ANALYTICS -->
+| Analytics      | Firebase Analytics                             |
+<!-- END_FIREBASE_ANALYTICS -->
 | Notifications  | Local notifications + timezone sync (optional) |
 | DI             | Riverpod providers (no service locator)        |
 
@@ -24,7 +34,7 @@ lib/
 ├── core/
 │   ├── config/              # AppEnv: per-flavor runtime config
 │   ├── constants/           # App-wide constants
-│   ├── data/                # Core data impl (analytics, Remote Config)
+│   ├── data/                # Core data impl (analytics fan-out and one file per vendor, Remote Config)
 │   ├── domain/              # Core interfaces (AnalyticsRepository, RemoteConfigRepository, ConfigKeys)
 │   ├── errors/              # Failure union type
 │   ├── l10n/                # LocaleNotifier, resolveAppLocale, appLocalizationsProvider, context.l10n
@@ -81,7 +91,7 @@ presentation/→ Widgets only; reads providers, dispatches actions
 
 **No cross-layer imports going upward.** Data never imports from presentation. Domain never imports from data.
 
-**Firebase SDK imports are confined to `data/` layers only.** The only exception is `main.dart` (initialization) and `core/router/` (Sentry/PostHog observers).
+**Firebase SDK imports are confined to `data/` layers and entrypoints (`main.dart`, `firebase_options_*.dart`).** Analytics and crash-reporting SDKs have narrower homes, listed in `AGENTS.md` section 1.2; screen tracking goes through `AnalyticsRepository`, so `core/router/` imports no analytics SDK.
 
 <!-- BEGIN_REMOTE_CONFIG -->
 `firebase_remote_config` is confined to `core/data/` and `main.dart`.
@@ -152,8 +162,18 @@ The router lives in a `@Riverpod(keepAlive: true)` provider. Auth and onboarding
 | `flutter_local_notifications` + `timezone` + `workmanager` | Optional local notifications and timezone sync       |
 | `lucide_icons_flutter`                                     | Icons (do not substitute)                            |
 | `gap`                                                      | Spacing (use `Gap(AppSpacing.pN)`: never `SizedBox`) |
+<!-- BEGIN_POSTHOG -->
 | `posthog_flutter`                                          | Analytics                                            |
+<!-- END_POSTHOG -->
+<!-- BEGIN_SENTRY -->
 | `sentry_flutter`                                           | Error tracking                                       |
+<!-- END_SENTRY -->
+<!-- BEGIN_FIREBASE_ANALYTICS -->
+| `firebase_analytics`                                       | Analytics (no advertising ID)                        |
+<!-- END_FIREBASE_ANALYTICS -->
+<!-- BEGIN_CRASHLYTICS -->
+| `firebase_crashlytics`                                     | Crash reporting                                      |
+<!-- END_CRASHLYTICS -->
 <!-- BEGIN_REMOTE_CONFIG -->
 | `firebase_remote_config`                                   | Remote Config (feature flags, per-env values)        |
 <!-- END_REMOTE_CONFIG -->
@@ -168,7 +188,7 @@ Two flavors: `staging` and `production`, selected at build time with `--flavor`.
 One entry point, `lib/main.dart`, serves both flavors:
 
 - `AppEnv.fromFlavor(appFlavor)` (`lib/core/config/app_env.dart`) maps the flavor to an environment and throws if the app was started without `--flavor`.
-- `AppEnv` holds the per-environment differences (Sentry trace rate, debug SDK logging, App Check debug providers).
+- `AppEnv` holds the per-environment differences (SDK trace rate, debug SDK logging, App Check debug providers).
 - `main.dart` initializes Firebase with `lib/firebase_options_staging.dart` or `lib/firebase_options_production.dart` to match.
 
 Secrets come from `.env.staging` / `.env.production` as `--dart-define` values. The `make run-*` and `make build-*` commands pass the flavor and the matching env file.
@@ -189,7 +209,25 @@ Generated files (`*.g.dart`, `*.freezed.dart`, `lib/l10n/generated/`) are create
 const _log = AppLogger('FeatureName');
 _log.info('Something happened');
 _log.warning('Unexpected state');
-_log.error('Failed', error: e, stackTrace: st);  // auto-forwards SEVERE to Sentry
+_log.error('Failed', error: e, stackTrace: st);  // auto-forwards SEVERE to the crash reporters
 ```
 
 Never use `print()` or `debugPrint()`.
+
+## Analytics and Crash Reporting
+
+Analytics goes through `AnalyticsRepository`. `AppAnalyticsRepository` (always present) forwards each call to every vendor the app includes, one file per vendor in `core/data/`, and a failing vendor never stops the others or reaches the caller. Screen views come from one backend-agnostic route observer in `core/router/`. To add a vendor, add a file implementing `AnalyticsRepository` and list it in `analyticsRepositoryProvider`.
+
+Crash reporting has no abstraction: each reporter is wired in `main.dart` and `initLogging`, inside its marker block.
+
+<!-- BEGIN_FIREBASE_ANALYTICS -->
+Firebase Analytics never collects the advertising ID (an Android manifest flag; on iOS the variant without ad-ID support, selected by the `FIREBASE_ANALYTICS_WITHOUT_ADID` variable under Swift Package Manager, which `make` exports). Builds started from Xcode, such as an Organizer archive, need that variable in Xcode's environment. Collection is off in staging debug runs.
+<!-- END_FIREBASE_ANALYTICS -->
+<!-- BEGIN_CRASHLYTICS -->
+Crashlytics collection is off in debug builds. It handles Flutter and async fatal errors, and `AppLogger.error` goes to it as non-fatal. Release symbols are uploaded with `make upload-symbols-staging` / `make upload-symbols-prod` (see `docs/release_guide.md`).
+<!-- END_CRASHLYTICS -->
+<!-- BEGIN_SENTRY -->
+<!-- BEGIN_CRASHLYTICS -->
+When Sentry and Crashlytics are both kept, Dart errors reach both, native crashes belong to Crashlytics (Sentry's native crash handling is off), and because Crashlytics' `PlatformDispatcher.onError` returns true, Sentry marks uncaught async errors as handled.
+<!-- END_CRASHLYTICS -->
+<!-- END_SENTRY -->
