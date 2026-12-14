@@ -4,6 +4,49 @@ All notable changes to the `flutter-boilerplate-blueprint` template should be do
 
 The generated app's `pubspec.yaml` version is separate from the blueprint version. Use this changelog to track scaffold and template changes between blueprint tags.
 
+## [1.6.0](https://github.com/loipv/flutter-boilerplate-blueprint/compare/v1.5.0...v1.6.0) (2026-12-14)
+
+
+### Features
+
+* **ads:** read the Android AdMob App ID from the env file ([9fe8f68](https://github.com/loipv/flutter-boilerplate-blueprint/commit/9fe8f6890b585d418fbd2b13b56be12d322a01dd))
+* **ads:** read the iOS AdMob App ID from the env file ([2662fdf](https://github.com/loipv/flutter-boilerplate-blueprint/commit/2662fdfbe37216d348b110ae61abdeb52f375fea))
+* **ads:** release guard reads the AdMob App IDs from the env file ([bd9247a](https://github.com/loipv/flutter-boilerplate-blueprint/commit/bd9247abf0ccbbe363a2295b1b151b878e595de2))
+* **analytics:** add Firebase Analytics vendor without advertising ID ([78c0b82](https://github.com/loipv/flutter-boilerplate-blueprint/commit/78c0b82d1b95c1bae3f396e1a49c6bb33fc5b79c))
+* **analytics:** fan out analytics calls through AppAnalyticsRepository ([088197c](https://github.com/loipv/flutter-boilerplate-blueprint/commit/088197c1e1b5980dc8c8813f59ca914f28b2c670))
+* **analytics:** track screens through AnalyticsRouteObserver ([9558267](https://github.com/loipv/flutter-boilerplate-blueprint/commit/955826735c85fc4256269f883789214bd7eb4c0d))
+* **crashlytics:** add Android NDK and iOS dSYM symbol upload ([3b7ac5a](https://github.com/loipv/flutter-boilerplate-blueprint/commit/3b7ac5a12b935417b5b755aa2f7cb5de233ddab6))
+* **crashlytics:** add make targets to upload Dart and NDK symbols ([b42a36b](https://github.com/loipv/flutter-boilerplate-blueprint/commit/b42a36b752723757a11d692d404f94265ae6fe1d))
+* **crashlytics:** report Flutter, async and logged errors to Crashlytics ([96e5085](https://github.com/loipv/flutter-boilerplate-blueprint/commit/96e5085ae36727a377b971597929fb724fe859ce))
+* **deps:** upgrade to Flutter 3.50.2 and latest dependencies ([e0e6b63](https://github.com/loipv/flutter-boilerplate-blueprint/commit/e0e6b6331f02421e679e0002fbb65af5355c367c))
+* **init:** add --no-firebase-analytics and --no-crashlytics ([40e4efc](https://github.com/loipv/flutter-boilerplate-blueprint/commit/40e4efc158c1b59321fcab0efb1171782dcf1edd))
+
+
+### Bug Fixes
+
+* **ads:** order the AdMob phase after Info.plist processing and validate App ID format ([e43dfce](https://github.com/loipv/flutter-boilerplate-blueprint/commit/e43dfce4093d1d1b08faacb9ac603549791bc6b0))
+* **ads:** warn on a sample App ID in production release builds ([a3ed88c](https://github.com/loipv/flutter-boilerplate-blueprint/commit/a3ed88c1be1ac313adae11a946bd437d930bd162))
+* **analytics:** apply Firebase parameter limits before logEvent ([c34873c](https://github.com/loipv/flutter-boilerplate-blueprint/commit/c34873ca738d6b08ef2b2c83e6a239c565dad337))
+* **analytics:** build iOS without ad-ID support under Swift Package Manager ([2bdae5d](https://github.com/loipv/flutter-boilerplate-blueprint/commit/2bdae5dac4e2d596c7d777c89c635f56b5d65e01))
+* **crashlytics:** find the run script in Flutter's SourcePackages for archive builds ([dc4e25d](https://github.com/loipv/flutter-boilerplate-blueprint/commit/dc4e25d2de68b9b2ddb18783da628da1490b1f4a))
+* **crashlytics:** keep dart:async inside the Crashlytics block ([b907b19](https://github.com/loipv/flutter-boilerplate-blueprint/commit/b907b19010f98e570853a057269693bffa346391))
+* **crashlytics:** keep log forwarding fully guarded and print once ([821695b](https://github.com/loipv/flutter-boilerplate-blueprint/commit/821695b0bc0f9bdeb28f10ad7a359b68e7b6fcfd))
+* **crashlytics:** keep the symbol upload targets inside their markers ([0723090](https://github.com/loipv/flutter-boilerplate-blueprint/commit/07230906622028f85a3bc53f6e20e78298b05dee))
+* **crashlytics:** skip symbol upload in Debug and scope the NDK setting to release ([d0b1b41](https://github.com/loipv/flutter-boilerplate-blueprint/commit/d0b1b41c4579249d40a33da7ccab6ec27604ef60))
+* **crashlytics:** swallow failed reports and keep main running when collection setup fails ([4d358cc](https://github.com/loipv/flutter-boilerplate-blueprint/commit/4d358cc0abeda79c67327847e9ccc9a7676b4dad))
+* **crashlytics:** upload NDK symbols without recompiling the Dart code ([e4d4d01](https://github.com/loipv/flutter-boilerplate-blueprint/commit/e4d4d015b5472a724fe64c3f7079ccc40a0abb3d))
+* **deps:** keep Android minSdk at Flutter's default and refresh docs ([651cda3](https://github.com/loipv/flutter-boilerplate-blueprint/commit/651cda3c7a94e5a54233a2f8818f346924abfede))
+* **deps:** keep material_ui out of the ads block and stripped router tests lint-clean ([b9bc55b](https://github.com/loipv/flutter-boilerplate-blueprint/commit/b9bc55b770fafa30238f04dcc901138a1ae674cf))
+* **deps:** use a well-formed placeholder Firebase API key for integration tests ([5f52ba8](https://github.com/loipv/flutter-boilerplate-blueprint/commit/5f52ba8c53aa7cfca62b808fd94fd8042456f01e))
+* **init:** format the generated app and collapse blank lines left by marker removal ([4d755fa](https://github.com/loipv/flutter-boilerplate-blueprint/commit/4d755fa3c72567a39cb1d41035abc6662bafe4df))
+* **init:** make the AD_ID removal robust and verify its absence ([d30ad0a](https://github.com/loipv/flutter-boilerplate-blueprint/commit/d30ad0ae428e44647c03b6692d0abdfc717ed55b))
+* **integration:** use an emulator API key that secret scanning does not flag ([9bf0d14](https://github.com/loipv/flutter-boilerplate-blueprint/commit/9bf0d14e771b9937fdfc29cf9aa7f2630f1a7f11))
+
+
+### Refactoring
+
+* **analytics:** fan out to vendors concurrently and guard the route observer ([ab36dc4](https://github.com/loipv/flutter-boilerplate-blueprint/commit/ab36dc4fd9c25bb8c4034cf8f2c1ceb5654520ee))
+
 ## [1.5.0](https://github.com/loipv/flutter-boilerplate-blueprint/compare/v1.4.0...v1.5.0) (2026-11-15)
 
 
