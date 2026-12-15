@@ -62,7 +62,7 @@ dependencies:
   posthog_flutter: ^6.4.1
   # END_POSTHOG
   # BEGIN_SENTRY
-  sentry_flutter: ^10.7.0
+  sentry_flutter: ^10.8.0
   # END_SENTRY
   package_info_plus: ^10.2.2
 
