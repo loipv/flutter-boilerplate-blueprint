@@ -117,10 +117,10 @@ packages:
     dependency: "direct dev"
     description:
       name: build_runner
-      sha256: "96b9da39a3a8d4365aa1ca6f7655437d80f514ba13d4c21d8408cc8aacb94681"
+      sha256: "0a1f99cc630ab049f469369eec077635b28bab29e8d053bde61c8ad0c9b67d65"
       url: "https://pub.dev"
     source: hosted
-    version: "2.17.1"
+    version: "2.17.2"
   built_collection:
     dependency: transitive
     description:
@@ -181,10 +181,10 @@ packages:
     dependency: "direct main"
     description:
       name: cloud_firestore
-      sha256: "350aa5e71bfc31701381c90fd48c1f7c1bdd884b407dc229d6dbc97c62f01748"
+      sha256: "2ce7f8801cbb45f8eca51942bed2214968555b141d9ea5b79bcdbe436c8273b9"
       url: "https://pub.dev"
     source: hosted
-    version: "7.2.0"
+    version: "7.3.0"
   cloud_firestore_platform_interface:
     dependency: transitive
     description:
@@ -341,10 +341,10 @@ packages:
     dependency: "direct main"
     description:
       name: firebase_analytics
-      sha256: "164920117bfad80b20f9578bd392585453ba760d7b2e67d3f09325bc566b1417"
+      sha256: "183829a0b387a488fec29c4911bf9a6682b093554361a496f8775750fcbec67f"
       url: "https://pub.dev"
     source: hosted
-    version: "13.1.0"
+    version: "13.2.0"
   firebase_analytics_platform_interface:
     dependency: transitive
     description:
@@ -365,10 +365,10 @@ packages:
     dependency: "direct main"
     description:
       name: firebase_app_check
-      sha256: "224ace3355e6d1601b4f385cc115f56cca91b75c2b53438ed34d36d8d6d72742"
+      sha256: "7e4287869a4a3c23829bcefb58b09a49545268b2bb9e202cb4ce4688e36f8a7c"
       url: "https://pub.dev"
     source: hosted
-    version: "0.5.2"
+    version: "0.5.3"
   firebase_app_check_platform_interface:
     dependency: transitive
     description:
@@ -389,10 +389,10 @@ packages:
     dependency: "direct main"
     description:
       name: firebase_auth
-      sha256: "8463bcb93f95fa3bc5a479705ea8b41cfd35f637336d8f01c71e4128521c185b"
+      sha256: "3425c2bf76f00c85dad171bc7458f313cfb01bf4f31fe264ca7f499061d1bf18"
       url: "https://pub.dev"
     source: hosted
-    version: "7.1.0"
+    version: "7.2.0"
   firebase_auth_mocks:
     dependency: "direct dev"
     description:
@@ -421,10 +421,10 @@ packages:
     dependency: "direct main"
     description:
       name: firebase_core
-      sha256: "1a3a65a71c5a21311a37f3e94fd4aef4c77801a66008a1859b30eb1a8fc1744b"
+      sha256: c57af970f29635c4fc13a444c3785fad17156809641ef8655b5477f8ed5d0e22
       url: "https://pub.dev"
     source: hosted
-    version: "5.2.0"
+    version: "5.3.0"
   firebase_core_platform_interface:
     dependency: transitive
     description:
@@ -445,10 +445,10 @@ packages:
     dependency: "direct main"
     description:
       name: firebase_crashlytics
-      sha256: "6618fabbf2200f5715439ee4b39f7ea9ebf8b2e931622fad50bd6693cec86d37"
+      sha256: "5163c65560e8fde924d1cbdaa8f530bf70f52fca669804d4ddc3da714fa1ba26"
       url: "https://pub.dev"
     source: hosted
-    version: "6.1.0"
+    version: "6.2.0"
   firebase_crashlytics_platform_interface:
     dependency: transitive
     description:
@@ -461,10 +461,10 @@ packages:
     dependency: "direct main"
     description:
       name: firebase_remote_config
-      sha256: "730f6df2b2eefe505504e616ad4669584402c515ed5ed73bcc963801ec2fb23f"
+      sha256: "6e4757705021d8ec5b2f02b68eb491d4d7550c05319a3c52b29079575f7f1675"
       url: "https://pub.dev"
     source: hosted
-    version: "7.1.0"
+    version: "7.2.0"
   firebase_remote_config_platform_interface:
     dependency: transitive
     description:
@@ -527,10 +527,10 @@ packages:
     dependency: "direct main"
     description:
       name: flutter_local_notifications
-      sha256: "2b7579556c117b535ef83835798a7f3c4003dc892a888a4a99f2107bca7b6675"
+      sha256: cc29d7a6fd2487ae9e62f8f8bfe1a57a38cf7fa929b15bcbf6caed760c07829f
       url: "https://pub.dev"
     source: hosted
-    version: "23.0.4"
+    version: "23.2.0"
   flutter_local_notifications_linux:
     dependency: transitive
     description:
@@ -551,18 +551,18 @@ packages:
     dependency: transitive
     description:
       name: flutter_local_notifications_web
-      sha256: ef117694fbfcd82308ab0e324cfc9282fa50c192e24ec54a58173ae327ebc544
+      sha256: "6643bc279ad092f27e1cbb036efd38de7e836709a679cbd876f7dda65ab9f278"
       url: "https://pub.dev"
     source: hosted
-    version: "2.0.0"
+    version: "2.1.1"
   flutter_local_notifications_windows:
     dependency: transitive
     description:
       name: flutter_local_notifications_windows
-      sha256: "8e80ac29433c71e267493b397457e3a8430c5c1d9c76bb58a6971c016cdba3d7"
+      sha256: b020302f4163596b3896284e9b92832bb18b3cf66d38f18d563a9c341c9e7e55
       url: "https://pub.dev"
     source: hosted
-    version: "4.0.1"
+    version: "4.1.0"
   flutter_localizations:
     dependency: "direct main"
     description: flutter
@@ -596,10 +596,10 @@ packages:
     dependency: "direct main"
     description:
       name: flutter_slidable
-      sha256: "373a94a50169bc4732267539af312b3cc6c5ab5b5b240364163255ff4c9a8adc"
+      sha256: "4469d9b1ea0a0c9b059f201a735e79cf2a06bf1b4492b3c0e33c0e00de9be61a"
       url: "https://pub.dev"
     source: hosted
-    version: "5.2.0"
+    version: "5.3.0"
   flutter_svg:
     dependency: "direct main"
     description:
@@ -675,10 +675,10 @@ packages:
     dependency: "direct main"
     description:
       name: go_router
-      sha256: b86ef3b76bdc2d22b8080d8e09218d22f636150b55eacf45dd203a94113b190a
+      sha256: e6a22be350fee0b36b17cbb9f786fec804d314b9187149353877a575ef25ef2c
       url: "https://pub.dev"
     source: hosted
-    version: "18.2.0"
+    version: "18.2.1"
   google_identity_services_web:
     dependency: transitive
     description:
@@ -936,10 +936,10 @@ packages:
     dependency: "direct main"
     description:
       name: material_ui
-      sha256: a18af9f26adffed477925df0217e9a34e0ec932c5a67cc5588a7fa1e21e1cad7
+      sha256: "78e38fa3f51c5210da9f4880a5ced6104286d03bec9852bc36339f204e80c626"
       url: "https://pub.dev"
     source: hosted
-    version: "1.13.0"
+    version: "1.14.0"
   meta:
     dependency: transitive
     description:
@@ -1152,10 +1152,10 @@ packages:
     dependency: "direct main"
     description:
       name: posthog_flutter
-      sha256: "0a60b79f2c554e653e70c67ab54f9040ea824a04a3ca1d0305fb381d8afb7405"
+      sha256: c6f204afb0eac6a6eec377c495594f9ec7227f991a3d2fcb2e2e737cfa16408d
       url: "https://pub.dev"
     source: hosted
-    version: "6.4.1"
+    version: "6.7.0"
   process:
     dependency: transitive
     description:
@@ -1248,26 +1248,26 @@ packages:
     dependency: transitive
     description:
       name: sentry
-      sha256: e992b628e44525d906bb7407e13742997de1e4e38cd6f587bd36ae011f9aa5ed
+      sha256: "594cb9e4a3f9836755aa63cf49895a79f3da7d039a8582ad83fb1401c8f22adc"
       url: "https://pub.dev"
     source: hosted
-    version: "10.7.0"
+    version: "10.10.0"
   sentry_dart_plugin:
     dependency: "direct dev"
     description:
       name: sentry_dart_plugin
-      sha256: "008de4cfba0ed0a42c4d518bcbdb9c1c6615b8bbdb8507cf44c2d728c6a4afc0"
+      sha256: "7c90f0f1f2bd042e0bba5906482b9a201c5a77e11dfd3479b40f67e5dfcd8953"
       url: "https://pub.dev"
     source: hosted
-    version: "3.7.0"
+    version: "3.9.0"
   sentry_flutter:
     dependency: "direct main"
     description:
       name: sentry_flutter
-      sha256: d1ee60a20f38f12c8138ee2565c47e927c07f448b2105391f64c92debb53dd0c
+      sha256: "36c1a5c0e1e660845dbf61d9afaf8f6d0a630c67d8924015d05bbd524131dd8a"
       url: "https://pub.dev"
     source: hosted
-    version: "10.7.0"
+    version: "10.10.0"
   shared_preferences:
     dependency: "direct main"
     description:
@@ -1693,26 +1693,26 @@ packages:
     dependency: "direct main"
     description:
       name: workmanager
-      sha256: "96b09a4a852ec487d29371f27031dab80ce2e260911e2dbe0f904951e22a3956"
+      sha256: "459dd3bb53158f6ebc23c3246af4d1406011477edf0890bdc6e27d63e2b1c4dc"
       url: "https://pub.dev"
     source: hosted
-    version: "0.10.10"
+    version: "0.10.11"
   workmanager_android:
     dependency: transitive
     description:
       name: workmanager_android
-      sha256: ffe8aa061885370c9363f7ae2d2196d31855217c58e7b15899d915d36c768c4a
+      sha256: e79c2b2a41a9125196e6802ab876274d49dcd17a4fa8f5e487d88f864d7c855a
       url: "https://pub.dev"
     source: hosted
-    version: "0.10.9"
+    version: "0.10.10"
   workmanager_apple:
     dependency: transitive
     description:
       name: workmanager_apple
-      sha256: "9e0ca0b857df986b37ca964ffa3b21990e1bc0f7935356a9706b47e5b71a7524"
+      sha256: "198fe53d7aa2b329214e4c7381dc7899b1d354987e1b54f333b2d6c4cb55c598"
       url: "https://pub.dev"
     source: hosted
-    version: "0.9.11"
+    version: "0.9.12"
   workmanager_linux:
     dependency: transitive
     description:
